@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZooTicket — кликабельный прототип покупки билета</title>
+<style>
+  :root{
+    --ink:#1f1f1f;
+    --muted:#6b6b6b;
+    --line:#bdbdbd;
+    --surface:#f5f5f5;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#e9e9e9;color:var(--ink);
+    font-family:Inter,"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+  button{font:inherit;color:inherit}
+
+  .chrome{
+    position:fixed;inset:0 0 auto 0;height:56px;z-index:10;
+    display:flex;align-items:center;gap:14px;padding:0 20px;
+    background:#fff;border-bottom:1px solid #dcdcdc;
+  }
+  .chrome .name{font-size:15px;font-weight:600}
+  .chrome .hint{font-size:13px;color:var(--muted)}
+  .chrome .reset{
+    margin-left:auto;height:32px;padding:0 14px;background:#fff;
+    border:1px solid var(--line);border-radius:4px;font-size:13px;cursor:pointer;
+  }
+  .chrome .reset:hover{border-color:var(--muted)}
+
+  .viewport{padding-top:56px;height:100vh;overflow:auto}
+  .stage-wrap{position:relative;margin:16px auto}
+  .stage{
+    position:relative;width:1440px;height:900px;background:#fff;
+    box-shadow:0 2px 24px rgba(0,0,0,.14);
+    transform-origin:top left;
+  }
+
+  .screen{
+    position:absolute;left:0;top:0;width:1440px;height:900px;
+    background:#fff;display:none;
+  }
+  .screen.active{display:block;animation:dissolve .2s ease-out}
+  @keyframes dissolve{from{opacity:0}to{opacity:1}}
+  @media (prefers-reduced-motion:reduce){
+    .screen.active{animation:none}
+  }
+
+  .t{position:absolute;margin:0;line-height:1.25;white-space:pre}
+  .brand{left:120px;top:33px;font-size:20px;font-weight:600}
+  .brand-sub{left:232px;top:42px;font-size:12px;color:var(--muted)}
+  .rule{position:absolute;background:var(--line);height:1px}
+  .title{left:120px;top:113px;font-size:32px;font-weight:700}
+  .step{left:120px;top:172px;font-size:14px;color:var(--muted)}
+
+  .card{
+    position:absolute;background:#fff;border:1px solid var(--line);border-radius:4px;
+  }
+
+  .btn{
+    position:absolute;height:48px;border-radius:4px;border:1px solid var(--line);
+    background:#fff;font-size:16px;font-weight:600;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .btn:hover{border-color:var(--muted)}
+  .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+  .btn.primary:hover{background:#000}
+
+  .link{
+    position:absolute;display:inline-flex;align-items:center;font-size:14px;
+    color:var(--muted);background:none;border:0;padding:0;cursor:pointer;
+    text-align:left;text-decoration:underline;text-underline-offset:3px;
+  }
+  .link:hover{color:var(--ink)}
+
+  /* --- экран 01: слоты --- */
+  .slot{
+    position:absolute;left:0;width:652px;height:60px;padding:0;
+    background:#fff;border:1px solid var(--line);border-radius:4px;
+    cursor:pointer;text-align:left;
+  }
+  .slot:hover{border-color:var(--muted)}
+  .slot .time{position:absolute;left:20px;top:9px;font-size:16px;font-weight:600}
+  .slot .left{position:absolute;left:20px;top:32px;font-size:12px;color:var(--muted)}
+  .slot .act{position:absolute;right:36px;top:20px;font-size:14px;color:var(--muted)}
+  .slot[aria-pressed="true"]{background:var(--surface);border:2px solid var(--ink)}
+  .slot[aria-pressed="true"] .act{color:var(--ink)}
+  .slot:disabled{cursor:default}
+  .slot:disabled .time{color:var(--muted)}
+  .slot:disabled:hover{border-color:var(--line)}
+
+  .day{
+    position:absolute;width:48px;height:40px;border:1px solid var(--line);
+    border-radius:2px;background:#fff;display:flex;align-items:center;
+    justify-content:center;font-size:14px;color:var(--muted);
+  }
+  .day.on{background:var(--ink);border-color:var(--ink);color:#fff}
+
+  /* --- экран 02: счётчики --- */
+  .counter{
+    position:absolute;width:40px;height:40px;background:#fff;
+    border:1px solid var(--line);border-radius:4px;font-size:18px;
+    color:var(--muted);cursor:pointer;line-height:1;
+  }
+  .counter:hover{border-color:var(--muted);color:var(--ink)}
+  .counter:disabled{opacity:.4;cursor:default}
+
+  /* --- чекбоксы и радио --- */
+  .check{
+    position:absolute;display:inline-flex;align-items:center;gap:10px;
+    background:none;border:0;padding:0;font-size:14px;cursor:pointer;text-align:left;
+  }
+  .check .box{
+    flex:0 0 auto;width:18px;height:18px;border:1px solid var(--line);
+    border-radius:2px;background:#fff;display:flex;align-items:center;
+    justify-content:center;font-size:12px;font-weight:700;color:#fff;
+  }
+  .check[aria-checked="true"] .box{background:var(--ink);border-color:var(--ink)}
+  .check[aria-checked="true"] .box::after{content:"✓"}
+
+  .radio{
+    position:absolute;display:inline-flex;align-items:center;gap:10px;
+    background:none;border:0;padding:0;font-size:14px;cursor:pointer;
+  }
+  .radio .dot{
+    flex:0 0 auto;width:18px;height:18px;border:1px solid var(--line);
+    border-radius:50%;background:#fff;
+  }
+  .radio[aria-checked="true"] .dot{background:var(--ink);border-color:var(--ink)}
+
+  /* --- поля ввода --- */
+  .field{position:absolute;display:block}
+  .field .lbl{display:block;height:20px;line-height:20px;font-size:12px;color:var(--muted)}
+  .field input{
+    display:block;width:100%;height:44px;padding:0 12px;background:#fff;
+    border:1px solid var(--line);border-radius:4px;font-size:14px;color:var(--ink);
+  }
+  .field input::placeholder{color:var(--muted)}
+  .field input:focus{outline:2px solid var(--ink);outline-offset:1px}
+
+  .badge{
+    position:absolute;height:32px;padding:0 16px;display:flex;align-items:center;
+    background:var(--surface);border:1px solid var(--line);border-radius:4px;
+    font-size:12px;font-weight:600;
+  }
+
+  .center{text-align:center}
+
+  :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<header class="chrome">
+  <span class="name">ZooTicket — прототип</span>
+  <span class="hint">Кликайте строки времени, кнопки и ссылки. Это та же логика, что в Figma-плагине.</span>
+  <button class="reset" id="reset" type="button">Сбросить</button>
+</header>
+
+<div class="viewport" id="viewport">
+<div class="stage-wrap" id="wrap">
+<div class="stage" id="stage">
+
+  <!-- ======================================================= 01 -->
+  <section class="screen" id="s1" aria-label="Экран 01 — Выбор даты и времени">
+    <p class="t brand">ZooTicket</p>
+    <p class="t brand-sub">онлайн-покупка билета</p>
+    <div class="rule" style="left:120px;top:88px;width:1200px"></div>
+    <h1 class="t title">Выбор даты и времени</h1>
+    <p class="t step">Шаг 1 из 3 · дата и время</p>
+
+    <div class="card" style="left:120px;top:220px;width:460px;height:560px"></div>
+    <p class="t" style="left:144px;top:236px;font-size:20px;font-weight:600">Ноябрь 2026</p>
+    <p class="t" style="left:500px;top:238px;font-size:18px;color:var(--line)">‹     ›</p>
+    <div id="calendar"></div>
+    <p class="t" style="left:144px;top:700px;font-size:12px;color:var(--muted)">Демо: доступна одна дата — 12 ноября 2026</p>
+
+    <div class="card" style="left:620px;top:220px;width:700px;height:560px"></div>
+    <p class="t" style="left:644px;top:236px;font-size:20px;font-weight:600">Доступное время</p>
+    <p class="t" style="left:644px;top:270px;font-size:12px;color:var(--muted)">12 ноября, четверг</p>
+    <div id="slots" style="position:absolute;left:644px;top:304px;width:652px;height:456px"></div>
+
+    <p class="t" id="s1-summary" style="left:120px;top:806px;font-size:14px;color:var(--muted)"></p>
+    <button class="btn primary" type="button" style="left:1080px;top:800px;width:240px" data-goto="s2">Продолжить</button>
+  </section>
+
+  <!-- ======================================================= 02 -->
+  <section class="screen" id="s2" aria-label="Экран 02 — Тип и количество билетов">
+    <p class="t brand">ZooTicket</p>
+    <p class="t brand-sub">онлайн-покупка билета</p>
+    <div class="rule" style="left:120px;top:88px;width:1200px"></div>
+    <h1 class="t title">Тип и количество билетов</h1>
+    <p class="t step">Шаг 2 из 3 · выбор билетов</p>
+
+    <div class="card" style="left:120px;top:220px;width:800px;height:500px"></div>
+
+    <p class="t" style="left:144px;top:252px;font-size:18px;font-weight:600">Взрослый билет</p>
+    <p class="t" style="left:144px;top:280px;font-size:14px;color:var(--muted)">800 ₽ / шт.</p>
+
+    <div class="rule" style="left:144px;top:330px;width:752px"></div>
+    <p class="t" style="left:144px;top:382px;font-size:18px;font-weight:600">Детский билет (5–17 лет)</p>
+    <p class="t" style="left:144px;top:410px;font-size:14px;color:var(--muted)">400 ₽ / шт.</p>
+
+    <div class="rule" style="left:144px;top:460px;width:752px"></div>
+    <p class="t" style="left:144px;top:512px;font-size:18px;font-weight:600">Семейный билет (2 взрослых + 2 детей)</p>
+    <p class="t" style="left:144px;top:540px;font-size:14px;color:var(--muted)">2 200 ₽ / шт.</p>
+
+    <button class="counter" type="button" style="left:690px;top:252px" data-inc="adults" data-delta="-1" aria-label="Меньше взрослых билетов">−</button>
+    <p class="t" id="cnt-adults" style="left:758px;top:261px;font-size:16px;font-weight:600">1</p>
+    <button class="counter" type="button" style="left:790px;top:252px" data-inc="adults" data-delta="1" aria-label="Больше взрослых билетов">+</button>
+
+    <button class="counter" type="button" style="left:690px;top:382px" data-inc="kids" data-delta="-1" aria-label="Меньше детских билетов">−</button>
+    <p class="t" id="cnt-kids" style="left:758px;top:391px;font-size:16px;font-weight:600">1</p>
+    <button class="counter" type="button" style="left:790px;top:382px" data-inc="kids" data-delta="1" aria-label="Больше детских билетов">+</button>
+
+    <button class="counter" type="button" style="left:690px;top:512px" data-inc="family" data-delta="-1" aria-label="Меньше семейных билетов">−</button>
+    <p class="t" id="cnt-family" style="left:758px;top:521px;font-size:16px;font-weight:600">0</p>
+    <button class="counter" type="button" style="left:790px;top:512px" data-inc="family" data-delta="1" aria-label="Больше семейных билетов">+</button>
+
+    <p class="t" style="left:144px;top:640px;font-size:12px;color:var(--muted)">Максимум 10 билетов на заказ. Дети до 5 лет проходят бесплатно.</p>
+    <p class="t" style="left:144px;top:664px;font-size:12px;color:var(--muted)">Демо: состав заказа можно менять счётчиками.</p>
+
+    <div class="card" style="left:960px;top:220px;width:360px;height:260px"></div>
+    <p class="t" style="left:984px;top:236px;font-size:20px;font-weight:600">Итого</p>
+    <p class="t" style="left:984px;top:284px;font-size:14px;color:var(--muted)">Взрослый × <span id="it-adults">1</span></p>
+    <p class="t" id="it-adults-sum" style="left:1240px;top:284px;font-size:14px">800 ₽</p>
+    <p class="t" style="left:984px;top:308px;font-size:14px;color:var(--muted)">Детский × <span id="it-kids">1</span></p>
+    <p class="t" id="it-kids-sum" style="left:1240px;top:308px;font-size:14px">400 ₽</p>
+    <p class="t" style="left:984px;top:332px;font-size:14px;color:var(--muted)">Семейный × <span id="it-family">0</span></p>
+    <p class="t" id="it-family-sum" style="left:1240px;top:332px;font-size:14px">0 ₽</p>
+    <div class="rule" style="left:984px;top:356px;width:312px"></div>
+    <p class="t" style="left:984px;top:360px;font-size:14px;color:var(--muted)">К оплате</p>
+    <p class="t" id="s2-total" style="left:984px;top:382px;font-size:28px;font-weight:700">1 200 ₽</p>
+
+    <button class="check" type="button" role="checkbox" aria-checked="false" style="left:120px;top:752px;width:700px">
+      <span class="box" aria-hidden="true"></span>Согласен с правилами посещения зоопарка
+    </button>
+
+    <button class="btn" type="button" style="left:120px;top:812px;width:160px" data-goto="s1">Назад</button>
+    <button class="btn primary" type="button" style="left:1080px;top:812px;width:240px" data-goto="s3">К оплате</button>
+  </section>
+
+  <!-- ======================================================= 03 -->
+  <section class="screen" id="s3" aria-label="Экран 03 — Оплата">
+    <p class="t brand">ZooTicket</p>
+    <p class="t brand-sub">онлайн-покупка билета</p>
+    <div class="rule" style="left:120px;top:88px;width:1200px"></div>
+    <h1 class="t title">Оплата</h1>
+    <p class="t step">Шаг 3 из 3 · оплата</p>
+    <div class="badge" style="left:1180px;top:166px;width:140px">Резерв 14:59</div>
+
+    <div class="card" style="left:120px;top:220px;width:800px;height:620px"></div>
+    <p class="t" style="left:144px;top:236px;font-size:18px;font-weight:600">Сводка заказа</p>
+    <p class="t" style="left:144px;top:274px;font-size:14px">Дата: 12 ноября 2026</p>
+    <p class="t" id="s3-time" style="left:144px;top:298px;font-size:14px"></p>
+    <p class="t" id="s3-tickets" style="left:144px;top:322px;font-size:14px"></p>
+    <div class="rule" style="left:144px;top:360px;width:752px"></div>
+
+    <label class="field" style="left:144px;top:380px;width:752px">
+      <span class="lbl">E-mail для получения билета</span>
+      <input type="text" placeholder="visitor@example.com" autocomplete="off">
+    </label>
+
+    <p class="t" style="left:144px;top:460px;font-size:18px;font-weight:600">Способ оплаты</p>
+    <button class="radio" type="button" role="radio" aria-checked="true" data-group="pay" style="left:144px;top:500px">
+      <span class="dot" aria-hidden="true"></span>Банковская карта
+    </button>
+    <button class="radio" type="button" role="radio" aria-checked="false" data-group="pay" style="left:144px;top:532px">
+      <span class="dot" aria-hidden="true"></span>СБП
+    </button>
+
+    <label class="field" style="left:144px;top:568px;width:752px">
+      <span class="lbl">Номер карты</span>
+      <input type="text" placeholder="0000 0000 0000 0000" inputmode="numeric" autocomplete="off">
+    </label>
+    <label class="field" style="left:144px;top:648px;width:360px">
+      <span class="lbl">Срок действия</span>
+      <input type="text" placeholder="ММ / ГГ" inputmode="numeric" autocomplete="off">
+    </label>
+    <label class="field" style="left:536px;top:648px;width:360px">
+      <span class="lbl">CVC</span>
+      <input type="text" placeholder="•••" inputmode="numeric" autocomplete="off">
+    </label>
+
+    <button class="check" type="button" role="checkbox" aria-checked="false" style="left:144px;top:740px;width:700px">
+      <span class="box" aria-hidden="true"></span>Согласен с условиями оферты
+    </button>
+
+    <div class="card" style="left:960px;top:220px;width:360px;height:300px"></div>
+    <p class="t" style="left:984px;top:236px;font-size:14px;color:var(--muted)">К оплате</p>
+    <p class="t" id="s3-total" style="left:984px;top:262px;font-size:32px;font-weight:700">1 200 ₽</p>
+    <p class="t" id="s3-note" style="left:984px;top:310px;width:312px;font-size:12px;color:var(--muted);white-space:pre-wrap">взрослый + детский билет</p>
+
+    <button class="btn primary" id="s3-pay" type="button" style="left:984px;top:344px;width:312px" data-goto="s4">Оплатить 1 200 ₽</button>
+    <button class="link" type="button" style="left:984px;top:406px;width:120px;height:28px" data-goto="s1">Отмена</button>
+    <button class="link" type="button" style="left:984px;top:438px;width:312px;height:28px;font-size:12px" data-goto="s5">
+      Проверить сценарий ошибки оплаты →
+    </button>
+  </section>
+
+  <!-- ======================================================= 04 -->
+  <section class="screen" id="s4" aria-label="Экран 04 — Билет оплачен">
+    <p class="t brand">ZooTicket</p>
+    <p class="t brand-sub">онлайн-покупка билета</p>
+    <div class="rule" style="left:120px;top:88px;width:1200px"></div>
+    <h1 class="t title">Билет оплачен</h1>
+
+    <div class="card" style="left:440px;top:180px;width:560px;height:560px"></div>
+
+    <div style="position:absolute;left:684px;top:220px;width:72px;height:72px;border-radius:50%;background:var(--surface);border:2px solid var(--line)"></div>
+    <svg style="position:absolute;left:684px;top:220px" width="72" height="72" viewBox="0 0 72 72" fill="none" aria-hidden="true">
+      <path d="M22 37l9 9 19-21" stroke="#1F1F1F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+
+    <p class="t center" style="left:440px;top:312px;width:560px;font-size:24px;font-weight:700">Билеты оплачены</p>
+    <p class="t center" style="left:440px;top:348px;width:560px;font-size:14px;color:var(--muted)">Заказ № ZT-004512 от 12.11.2026</p>
+
+    <div style="position:absolute;left:640px;top:396px;width:160px;height:160px;border:1px dashed var(--line);border-radius:2px"></div>
+    <p class="t center" style="left:640px;top:462px;width:160px;font-size:12px;color:var(--muted)">[QR-код билета]</p>
+
+    <p class="t center" style="left:440px;top:576px;width:560px;font-size:12px;color:var(--muted)">Электронный билет отправлен на visitor@example.com</p>
+    <button class="btn primary" type="button" style="left:600px;top:620px;width:240px" data-goto="s1">На главную</button>
+  </section>
+
+  <!-- ======================================================= 05 -->
+  <section class="screen" id="s5" aria-label="Экран 05 — Ошибка оплаты">
+    <p class="t brand">ZooTicket</p>
+    <p class="t brand-sub">онлайн-покупка билета</p>
+    <div class="rule" style="left:120px;top:88px;width:1200px"></div>
+    <h1 class="t title">Ошибка оплаты</h1>
+    <p class="t step">Альтернативный поток 9а · отказ платёжного шлюза</p>
+
+    <div class="card" style="left:120px;top:220px;width:800px;height:120px"></div>
+    <p class="t" style="left:144px;top:246px;font-size:16px;font-weight:600;width:752px">Платёж не прошёл. Проверьте данные карты и попробуйте снова.</p>
+    <p class="t" style="left:144px;top:290px;font-size:12px;color:var(--muted)">Заказ не создан, резервирование снято.</p>
+
+    <div class="card" style="left:120px;top:368px;width:800px;height:200px"></div>
+    <p class="t" style="left:144px;top:384px;font-size:18px;font-weight:600">Сводка заказа</p>
+    <p class="t" id="s5-time" style="left:144px;top:422px;font-size:14px"></p>
+    <p class="t" id="s5-tickets" style="left:144px;top:446px;font-size:14px"></p>
+    <p class="t" id="s5-total" style="left:144px;top:470px;font-size:14px;font-weight:600">К оплате: 1 200 ₽</p>
+
+    <button class="btn primary" type="button" style="left:120px;top:600px;width:240px" data-goto="s3">Повторить оплату</button>
+    <button class="btn" type="button" style="left:392px;top:600px;width:260px" data-goto="s3">Выбрать другой способ</button>
+  </section>
+
+</div>
+</div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var SLOTS = [
+    { time: '10:00', left: 'осталось 24 билета' },
+    { time: '11:30', left: 'осталось 12 билетов' },
+    { time: '13:00', left: 'осталось 8 билетов' },
+    { time: '15:00', left: 'осталось 3 билета' },
+    { time: '16:30', left: 'мест нет', soldOut: true },
+    { time: '18:00', left: 'осталось 16 билетов' }
+  ];
+
+  var PRICE = { adults: 800, kids: 400, family: 2200 };
+
+  var state = { time: '13:00', adults: 1, kids: 1, family: 0 };
+
+  var money = function (n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+  };
+
+  var total = function () {
+    return state.adults * PRICE.adults + state.kids * PRICE.kids + state.family * PRICE.family;
+  };
+
+  var orderParts = function () {
+    var parts = [];
+    if (state.adults) parts.push('взрослый × ' + state.adults);
+    if (state.kids) parts.push('детский × ' + state.kids);
+    if (state.family) parts.push('семейный × ' + state.family);
+    return parts;
+  };
+
+  var ticketsText = function () {
+    var parts = orderParts();
+    return 'Билеты: ' + (parts.length ? parts.join(', ') : 'не выбраны');
+  };
+
+  // ------------------------------------------------------ календарь
+  var CAL_MONTH = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+
+  function renderCalendar() {
+    var host = document.getElementById('calendar');
+    var html = '';
+    CAL_MONTH.forEach(function (d, i) {
+      html += '<p class="t" style="left:' + (144 + i * 60) + 'px;top:292px;font-size:12px;color:var(--muted)">' + d + '</p>';
+    });
+    for (var j = 0; j < 6; j++) {
+      for (var i = 0; i < 7; i++) {
+        var day = 1 + j * 7 + i;
+        if (day > 30) continue;
+        html += '<div class="day' + (day === 12 ? ' on' : '') +
+          '" style="left:' + (144 + i * 60) + 'px;top:' + (316 + j * 48) + 'px">' + day + '</div>';
+      }
+    }
+    host.innerHTML = html;
+  }
+
+  // ---------------------------------------------------------- слоты
+  function renderSlots() {
+    var host = document.getElementById('slots');
+    var html = '';
+    SLOTS.forEach(function (slot, k) {
+      var on = slot.time === state.time;
+      html += '<button class="slot" type="button" data-time="' + slot.time + '"' +
+        ' aria-pressed="' + on + '" style="top:' + (k * 76) + 'px"' +
+        (slot.soldOut ? ' disabled' : '') + '>' +
+        '<span class="time">' + slot.time + '</span>' +
+        '<span class="left">' + slot.left + '</span>' +
+        (slot.soldOut ? '' : '<span class="act">' + (on ? 'Выбрано' : 'Выбрать') + '</span>') +
+        '</button>';
+    });
+    host.innerHTML = html;
+  }
+
+  // ------------------------------------------------- обновление данных
+  function renderOrder() {
+    var sum = total();
+    var label = ticketsText();
+
+    document.getElementById('s1-summary').textContent =
+      'Выбрано: 12 ноября, ' + state.time + ' · билеты ' +
+      (sum ? 'на ' + money(sum) : 'ещё не выбраны');
+
+    ['adults', 'kids', 'family'].forEach(function (key) {
+      document.getElementById('cnt-' + key).textContent = state[key];
+    });
+
+    document.getElementById('it-adults').textContent = state.adults;
+    document.getElementById('it-kids').textContent = state.kids;
+    document.getElementById('it-family').textContent = state.family;
+    document.getElementById('it-adults-sum').textContent = money(state.adults * PRICE.adults);
+    document.getElementById('it-kids-sum').textContent = money(state.kids * PRICE.kids);
+    document.getElementById('it-family-sum').textContent = money(state.family * PRICE.family);
+    document.getElementById('s2-total').textContent = money(sum);
+
+    document.getElementById('s3-time').textContent = 'Время: ' + state.time;
+    document.getElementById('s3-tickets').textContent = label;
+    document.getElementById('s3-total').textContent = money(sum);
+    document.getElementById('s3-pay').textContent = 'Оплатить ' + money(sum);
+    document.getElementById('s3-note').textContent = orderParts().join(' + ');
+
+    document.getElementById('s5-time').textContent = 'Дата: 12 ноября 2026 · Время: ' + state.time;
+    document.getElementById('s5-tickets').textContent = label;
+    document.getElementById('s5-total').textContent = 'К оплате: ' + money(sum);
+
+    document.querySelectorAll('[data-inc]').forEach(function (btn) {
+      var key = btn.dataset.inc;
+      var delta = Number(btn.dataset.delta);
+      var next = state[key] + delta;
+      var other = state.adults + state.kids + state.family - state[key];
+      btn.disabled = next < 0 || next + other > 10;
+    });
+  }
+
+  // ---------------------------------------------------------- экраны
+  var SCREENS = ['s1', 's2', 's3', 's4', 's5'];
+
+  function go(id) {
+    if (SCREENS.indexOf(id) === -1) return;
+    SCREENS.forEach(function (key) {
+      var el = document.getElementById(key);
+      var on = key === id;
+      el.classList.toggle('active', on);
+      el.setAttribute('aria-hidden', String(!on));
+    });
+    if (window.history && history.replaceState) {
+      history.replaceState(null, '', '#' + id);
+    }
+    var viewport = document.getElementById('viewport');
+    if (viewport) viewport.scrollTop = 0;
+  }
+
+  function changeCount(key, delta) {
+    var next = state[key] + delta;
+    var others = state.adults + state.kids + state.family - state[key];
+    if (next < 0 || next + others > 10) return;
+    state[key] = next;
+    renderOrder();
+  }
+
+  // --------------------------------------------------------- события
+  document.addEventListener('click', function (e) {
+    var slot = e.target.closest('.slot');
+    if (slot && !slot.disabled) {
+      state.time = slot.dataset.time;
+      renderSlots();
+      renderOrder();
+      return;
+    }
+
+    var inc = e.target.closest('[data-inc]');
+    if (inc) {
+      changeCount(inc.dataset.inc, Number(inc.dataset.delta));
+      return;
+    }
+
+    var goto = e.target.closest('[data-goto]');
+    if (goto) {
+      go(goto.dataset.goto);
+      return;
+    }
+
+    var check = e.target.closest('.check');
+    if (check) {
+      check.setAttribute('aria-checked',
+        check.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+      return;
+    }
+
+    var radio = e.target.closest('.radio');
+    if (radio) {
+      document.querySelectorAll('.radio[data-group="' + radio.dataset.group + '"]')
+        .forEach(function (r) { r.setAttribute('aria-checked', 'false'); });
+      radio.setAttribute('aria-checked', 'true');
+    }
+  });
+
+  document.getElementById('reset').addEventListener('click', function () {
+    state = { time: '13:00', adults: 1, kids: 1, family: 0 };
+    document.querySelectorAll('.check').forEach(function (c) {
+      c.setAttribute('aria-checked', 'false');
+    });
+    document.querySelectorAll('.radio').forEach(function (r) {
+      r.setAttribute('aria-checked', String(r === document.querySelector('.radio')));
+    });
+    document.querySelectorAll('input').forEach(function (i) { i.value = ''; });
+    renderSlots();
+    renderOrder();
+    go('s1');
+  });
+
+  // ------------------------------------------------------- масштаб
+  function fit() {
+    var viewport = document.getElementById('viewport');
+    var wrap = document.getElementById('wrap');
+    var stage = document.getElementById('stage');
+    var scale = Math.min(
+      (viewport.clientWidth - 32) / 1440,
+      (viewport.clientHeight - 32) / 900,
+      1
+    );
+    scale = Math.max(scale, 0.25);
+    stage.style.transform = 'scale(' + scale + ')';
+    wrap.style.width = Math.round(1440 * scale) + 'px';
+    wrap.style.height = Math.round(900 * scale) + 'px';
+  }
+
+  window.addEventListener('resize', fit);
+
+  // ---------------------------------------------------------- старт
+  renderCalendar();
+  renderSlots();
+  renderOrder();
+  fit();
+  go((location.hash || '#s1').slice(1));
+})();
+</script>
+
+</body>
+</html>

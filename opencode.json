@@ -17,6 +17,10 @@
       "plantuml-mcp": {
         "type": "local",
         "command": ["npx", "-y", "@plantuml/mcp-js"]
+      },
+      "figma": {
+        "type": "remote",
+        "url": "https://mcp.figma.com/mcp"
       }
     }
   }

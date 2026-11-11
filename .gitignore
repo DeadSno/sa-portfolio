@@ -147,3 +147,17 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Obsidian: локальное состояние и служебные файлы (конфиг плагинов остаётся в git)
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache/
+.obsidian/plugins/*/data.json
+.trash/
+
+# Syncthing и состояние сторонних агентов
+.stfolder/
+.claudian/
+
+# Симлинк-ярлык OpenCode на общий каталог навыков .agents/skills
+.opencode/
