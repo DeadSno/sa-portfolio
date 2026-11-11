@@ -161,3 +161,6 @@ vite.config.ts.timestamp-*
 
 # Симлинк-ярлык OpenCode на общий каталог навыков .agents/skills
 .opencode/
+
+# Копии конфликтов Syncthing
+*sync-conflict*
