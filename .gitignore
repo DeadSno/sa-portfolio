@@ -162,5 +162,9 @@ vite.config.ts.timestamp-*
 # Симлинк-ярлык OpenCode на общий каталог навыков .agents/skills
 .opencode/
 
+# Артефакты проверки прототипа через Playwright
+.playwright-mcp/
+prototype-check.png
+
 # Копии конфликтов Syncthing
 *sync-conflict*
