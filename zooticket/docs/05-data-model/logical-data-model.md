@@ -306,7 +306,7 @@ stateDiagram-v2
 
 ## Связанные документы
 
-- [Физическая ERD-модель](erd.md)
+- [Логическая ERD-модель](erd.md)
 - [Каталог сущностей](entities/README.md)
 - [Спецификация API](../06-api/api-specification.md)
 - [Интеграция: платёжный шлюз](../04-integrations/payment-gateway.md)

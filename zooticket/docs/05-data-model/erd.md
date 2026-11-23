@@ -1,77 +1,87 @@
-# Физическая ERD-модель данных ZooTicket
+# Логическая ERD-модель данных ZooTicket
 
 | Поле | Значение |
 |------|----------|
 | Статус | draft |
 | Автор | Перешивалов Владислав |
-| Версия | 0.1 |
+| Версия | 0.2 |
 | Дата | 2026-11-23 |
-| Нотация | ER, Crow's Foot |
-| СУБД | PostgreSQL |
+| Нотация | ER, Crow's Foot (логический уровень) |
 | Связанные требования | FR-01…FR-08, NFR-03, NFR-05 |
 
-Документ фиксирует физический уровень модели данных: сущности становятся таблицами,
-атрибуты — столбцами с типами PostgreSQL, связи — внешними ключами и ограничениями.
-Основан на [логической модели](logical-data-model.md), [глоссарии](../00-context/glossary.md)
-и [спецификации API платежей](../06-api/payments-api.md).
+Документ фиксирует логический уровень модели данных: сущности, их атрибуты
+с логическими типами, ключи и связи с кратностью (1:1, 1:M, M:M). Модель не привязана
+к конкретной СУБД. Основана на [логической модели](logical-data-model.md),
+[глоссарии](../00-context/glossary.md) и [спецификации API платежей](../06-api/payments-api.md).
 
 ERD в нотации Crow's Foot (PlantUML + Mermaid) — в файле
 [diagrams/erd-zooticket.md](../../../diagrams/erd-zooticket.md).
 
+Разделы, общие с логической моделью (статусные модели, целостность, индексы,
+хранение), здесь не дублируются — они описаны в [logical-data-model.md](logical-data-model.md).
+Этот документ — справочник атрибутов всех сущностей и кратности связей для ERD.
+
 ## 1. Основные сущности
 
-| Сущность | Модуль (схема) | Назначение |
-|----------|----------------|------------|
-| `users` | Identity & Access (`identity`) | Пользователи: посетители, администраторы, поддержка |
-| `ticket_types` | Catalog & Schedule (`catalog`) | Типы билетов и цены |
-| `time_slots` | Catalog & Schedule (`catalog`) | Слоты посещения и вместимость |
-| `orders` | Sales & Reservations (`sales`) | Заказы |
-| `order_items` | Sales & Reservations (`sales`) | Позиции заказа: тип билета × количество × цена |
-| `reservations` | Sales & Reservations (`sales`) | Временные резервы ёмкости (15 минут) |
-| `tickets` | Ticketing & QR (`ticketing`) | Выпущенные билеты с QR-кодом |
-| `payments` | Payments (`payments`) | Платёжные операции и попытки оплаты |
-| `refunds` | Payments (`payments`) | Возвраты средств |
-| `notifications` | Notifications (`notify`) | Отправленные и запланированные уведомления |
-| `ticket_validations` | Access Control (`access`) | Решения по QR на турникете |
-| `turnstile_events` | Access Control (`access`) | Фактические события прохода |
+| Сущность | Модуль | Назначение |
+|----------|--------|------------|
+| `users` | Identity & Access | Пользователи: посетители, администраторы, поддержка |
+| `ticket_types` | Catalog & Schedule | Типы билетов и цены |
+| `time_slots` | Catalog & Schedule | Слоты посещения и вместимость |
+| `orders` | Sales & Reservations | Заказы |
+| `order_items` | Sales & Reservations | Позиции заказа: тип билета × количество × цена |
+| `reservations` | Sales & Reservations | Временные резервы ёмкости (15 минут) |
+| `tickets` | Ticketing & QR | Выпущенные билеты с QR-кодом |
+| `payments` | Payments | Платёжные операции и попытки оплаты |
+| `refunds` | Payments | Возвраты средств |
+| `notifications` | Notifications | Отправленные и запланированные уведомления |
+| `ticket_validations` | Access Control | Решения по QR на турникете |
+| `turnstile_events` | Access Control | Фактические события прохода |
 | `audit_log` | Admin & Support | Журнал действий администраторов и поддержки |
-| `export_jobs` | Analytics & Reporting (`analytics`) | Задачи выгрузки отчётов |
+| `export_jobs` | Analytics & Reporting | Задачи выгрузки отчётов |
 
 Первые десять — сущности предметной области (покупка, оплата, проход, возврат).
 Последние четыре — вспомогательные: три append-only журнала и очередь выгрузок.
+Модуль — логическая группировка; физическая схема на модуль — в описании
+реализации [логической модели](logical-data-model.md).
 
-## 2. Соответствие логических и физических типов
+## 2. Логические типы данных
 
-| Логический тип | Физический тип | Правило |
-|----------------|----------------|---------|
-| `bigint` (PK) | `BIGINT GENERATED ALWAYS AS IDENTITY` | Суррогатный ключ, автоинкремент |
-| `text` с закрытым перечнем | `VARCHAR(n)` + `CHECK` | Статусы, роли, коды, причины |
-| `text` без ограничения длины | `TEXT` | `qr_code` — подписанное значение |
-| `numeric` | `NUMERIC(12,2)` | Деньги: точная десятичная арифметика |
-| `char(3)` | `CHAR(3)` | Код валюты (`RUB`) |
-| `timestamptz` | `TIMESTAMPTZ` | Момент времени с часовым поясом |
-| `date` / `time` | `DATE` / `TIME` | Дата посещения, границы слота |
-| `int` | `INT` | Счётчики: вместимость, количество, попытки |
-| `boolean` | `BOOLEAN` | Флаги |
+Типы логические, без привязки к СУБД: они фиксируют смысл данных, а не способ
+хранения. Конкретные типы PostgreSQL, размеры и DDL — предмет физической модели.
+
+| Тип | Назначение |
+|-----|------------|
+| `bigint` | Суррогатные ключи и ссылки: PK, FK |
+| `text` | Строки: коды, статусы, роли, причины, имена, `qr_code` |
+| `numeric` | Деньги: точная десятичная арифметика (цена, сумма) |
+| `char(3)` | Код валюты (`RUB`) |
+| `timestamptz` | Момент времени с часовым поясом |
+| `date` / `time` | Дата посещения, границы слота |
+| `int` | Счётчики: вместимость, количество, попытки |
+| `boolean` | Флаги |
 
 Именование — по [каталогу сущностей](entities/README.md): `snake_case`,
 первичный ключ `id`, внешний ключ `<сущность>_id`, время — суффикс `_at`.
+Пример физической реализации трёх таблиц — в [SQL-скрипте](sql-examples.md).
 
 ## 3. Атрибуты и типы данных
 
 «Обязателен» = `NOT NULL`. Ключи: PK — первичный, FK — внешний, UK — уникальный.
+Перечни допустимых значений статусов и ролей приведены в описании атрибутов;
+ограничения целостности — в [логической модели, раздел 5](logical-data-model.md#5-целостность-и-ограничения).
 
 ### 3.1. `users`
 
 | Атрибут | Тип | Обязателен | Ключ | Описание |
 |---------|-----|------------|------|----------|
-| `id` | BIGINT | да | PK | Идентификатор пользователя |
-| `email` | VARCHAR(255) | да | UK | Вход и отправка билетов; один аккаунт на e-mail |
-| `password_hash` | VARCHAR(255) | да | | Хеш Argon2id; сам пароль не хранится |
-| `role` | VARCHAR(20) | да | | `visitor`, `admin`, `support` |
-| `status` | VARCHAR(20) | да | | `active`, `blocked`, `deleted` |
-| `marketing_opt_in` | BOOLEAN | да | | Согласие на маркетинговые сообщения |
-| `created_at` | TIMESTAMPTZ | да | | Дата регистрации |
+| `id` | bigint | да | PK | Идентификатор пользователя |
+| `email` | text | да | UK | Вход и отправка билетов; один аккаунт на e-mail |
+| `password_hash` | text | да | | Хеш Argon2id; сам пароль не хранится |
+| `role` | text | да | | `visitor`, `admin`, `support` |
+| `status` | text | да | | `active`, `blocked`, `deleted` |
+| `marketing_opt_in` | boolean | да | | Согласие на маркетинговые сообщения |
+| `created_at` | timestamptz | да | | Дата регистрации |
 
 Гостевая покупка допускается: у заказа `visitor_id = null`, связь с покупателем —
 через e-mail заказа.
@@ -80,24 +90,24 @@ ERD в нотации Crow's Foot (PlantUML + Mermaid) — в файле
 
 | Атрибут | Тип | Обязателен | Ключ | Описание |
 |---------|-----|------------|------|----------|
-| `id` | BIGINT | да | PK | Идентификатор типа |
-| `code` | VARCHAR(32) | да | UK | Машинный код: `adult`, `child`, `family` |
-| `name` | VARCHAR(100) | да | | Отображаемое название |
-| `price` | NUMERIC(12,2) | да | | Цена, `CHECK (price >= 0)` |
-| `category` | VARCHAR(32) | да | | Категория для аналитики |
-| `active` | BOOLEAN | да | | Признак доступности для продажи |
+| `id` | bigint | да | PK | Идентификатор типа |
+| `code` | text | да | UK | Машинный код: `adult`, `child`, `family` |
+| `name` | text | да | | Отображаемое название |
+| `price` | numeric | да | | Цена, неотрицательная |
+| `category` | text | да | | Категория для аналитики |
+| `active` | boolean | да | | Признак доступности для продажи |
 
 ### 3.3. `time_slots`
 
 | Атрибут | Тип | Обязателен | Ключ | Описание |
 |---------|-----|------------|------|----------|
-| `id` | BIGINT | да | PK | Идентификатор слота |
-| `visit_date` | DATE | да | | Дата посещения |
-| `start_time` | TIME | да | | Начало слота |
-| `end_time` | TIME | да | | Конец слота, `CHECK (end_time > start_time)` |
-| `capacity` | INT | да | | Максимум билетов, `CHECK (capacity > 0)` |
-| `booked` | INT | да | | Продано + зарезервировано, по умолчанию 0 |
-| `status` | VARCHAR(20) | да | | `open`, `closed`, `sold_out` |
+| `id` | bigint | да | PK | Идентификатор слота |
+| `visit_date` | date | да | | Дата посещения |
+| `start_time` | time | да | | Начало слота |
+| `end_time` | time | да | | Конец слота, позже начала |
+| `capacity` | int | да | | Максимум билетов, больше нуля |
+| `booked` | int | да | | Продано + зарезервировано, по умолчанию 0 |
+| `status` | text | да | | `open`, `closed`, `sold_out` |
 
 Инвариант `booked <= capacity` обеспечивается атомарным
 `UPDATE ... WHERE booked + :n <= capacity` (FR-01, NFR-02).
@@ -106,15 +116,15 @@ ERD в нотации Crow's Foot (PlantUML + Mermaid) — в файле
 
 | Атрибут | Тип | Обязателен | Ключ | Описание |
 |---------|-----|------------|------|----------|
-| `id` | BIGINT | да | PK | Идентификатор заказа |
-| `public_id` | VARCHAR(16) | да | UK | Отображаемый номер `ZT-004512` |
-| `visitor_id` | BIGINT | нет | FK → `users` | Покупатель; null для гостевой покупки |
-| `email` | VARCHAR(255) | да | | Куда отправить билет |
-| `status` | VARCHAR(20) | да | | `pending`, `paid`, `partially_refunded`, `canceled`, `refunded`, `expired` |
-| `total_amount` | NUMERIC(12,2) | да | | Сумма заказа, `CHECK (total_amount >= 0)` |
-| `currency` | CHAR(3) | да | | По умолчанию `RUB` |
-| `reservation_expires_at` | TIMESTAMPTZ | нет | | Конец временного резерва (15 минут) |
-| `created_at` | TIMESTAMPTZ | да | | Дата создания |
+| `id` | bigint | да | PK | Идентификатор заказа |
+| `public_id` | text | да | UK | Отображаемый номер `ZT-004512` |
+| `visitor_id` | bigint | нет | FK → `users` | Покупатель; null для гостевой покупки |
+| `email` | text | да | | Куда отправить билет |
+| `status` | text | да | | `pending`, `paid`, `partially_refunded`, `canceled`, `refunded`, `expired` |
+| `total_amount` | numeric | да | | Сумма заказа, неотрицательная |
+| `currency` | char(3) | да | | По умолчанию `RUB` |
+| `reservation_expires_at` | timestamptz | нет | | Конец временного резерва (15 минут) |
+| `created_at` | timestamptz | да | | Дата создания |
 
 Статус `partially_refunded` — из статусной модели логической модели и webhook
 «возврат выполнен» в API платежей.
@@ -123,39 +133,39 @@ ERD в нотации Crow's Foot (PlantUML + Mermaid) — в файле
 
 | Атрибут | Тип | Обязателен | Ключ | Описание |
 |---------|-----|------------|------|----------|
-| `id` | BIGINT | да | PK | Идентификатор позиции |
-| `order_id` | BIGINT | да | FK → `orders` | Заказ |
-| `ticket_type_id` | BIGINT | да | FK → `ticket_types` | Тип билета |
-| `quantity` | INT | да | | Количество, `CHECK (quantity > 0)` |
-| `unit_price` | NUMERIC(12,2) | да | | Цена на момент покупки |
+| `id` | bigint | да | PK | Идентификатор позиции |
+| `order_id` | bigint | да | FK → `orders` | Заказ |
+| `ticket_type_id` | bigint | да | FK → `ticket_types` | Тип билета |
+| `quantity` | int | да | | Количество, больше нуля |
+| `unit_price` | numeric | да | | Цена на момент покупки |
 
 Ассоциативная сущность для связи M:M `orders` ↔ `ticket_types` (раздел 4.3).
-`UNIQUE (order_id, ticket_type_id)` — одна позиция на тип билета в заказе.
+Уникальность `(order_id, ticket_type_id)` — одна позиция на тип билета в заказе.
 Цена фиксируется в позиции: изменение прайса не переписывает историю.
 
 ### 3.6. `reservations`
 
 | Атрибут | Тип | Обязателен | Ключ | Описание |
 |---------|-----|------------|------|----------|
-| `id` | BIGINT | да | PK | Идентификатор резерва |
-| `slot_id` | BIGINT | да | FK → `time_slots` | Слот |
-| `order_id` | BIGINT | да | FK → `orders` | Заказ |
-| `quantity` | INT | да | | Зарезервировано билетов, `CHECK (quantity > 0)` |
-| `expires_at` | TIMESTAMPTZ | да | | Истечение резерва (15 минут) |
-| `state` | VARCHAR(20) | да | | `active`, `confirmed`, `expired` |
+| `id` | bigint | да | PK | Идентификатор резерва |
+| `slot_id` | bigint | да | FK → `time_slots` | Слот |
+| `order_id` | bigint | да | FK → `orders` | Заказ |
+| `quantity` | int | да | | Зарезервировано билетов, больше нуля |
+| `expires_at` | timestamptz | да | | Истечение резерва (15 минут) |
+| `state` | text | да | | `active`, `confirmed`, `expired` |
 
 ### 3.7. `tickets`
 
 | Атрибут | Тип | Обязателен | Ключ | Описание |
 |---------|-----|------------|------|----------|
-| `id` | BIGINT | да | PK | Идентификатор билета |
-| `order_id` | BIGINT | да | FK → `orders` | Заказ |
-| `slot_id` | BIGINT | да | FK → `time_slots` | Слот посещения |
-| `ticket_type_id` | BIGINT | да | FK → `ticket_types` | Тип билета |
-| `qr_code` | TEXT | да | UK | Подписанное значение QR; уникальный индекс |
-| `status` | VARCHAR(20) | да | | `issued`, `used`, `refunded`, `canceled` |
-| `issued_at` | TIMESTAMPTZ | да | | Момент выпуска |
-| `used_at` | TIMESTAMPTZ | нет | | Момент прохода |
+| `id` | bigint | да | PK | Идентификатор билета |
+| `order_id` | bigint | да | FK → `orders` | Заказ |
+| `slot_id` | bigint | да | FK → `time_slots` | Слот посещения |
+| `ticket_type_id` | bigint | да | FK → `ticket_types` | Тип билета |
+| `qr_code` | text | да | UK | Подписанное значение QR, уникальное |
+| `status` | text | да | | `issued`, `used`, `refunded`, `canceled` |
+| `issued_at` | timestamptz | да | | Момент выпуска |
+| `used_at` | timestamptz | нет | | Момент прохода |
 
 Билет даёт право на однократный проход (FR-04, FR-06). Переход `used → issued`
 запрещён.
@@ -164,20 +174,20 @@ ERD в нотации Crow's Foot (PlantUML + Mermaid) — в файле
 
 | Атрибут | Тип | Обязателен | Ключ | Описание |
 |---------|-----|------------|------|----------|
-| `id` | BIGINT | да | PK | Идентификатор платежа |
-| `order_id` | BIGINT | да | FK → `orders` | Заказ |
-| `provider` | VARCHAR(32) | да | | Идентификатор шлюза |
-| `provider_payment_id` | VARCHAR(64) | да | UK | Идентификатор в шлюзе |
-| `amount` | NUMERIC(12,2) | да | | Сумма, `CHECK (amount > 0)` |
-| `currency` | CHAR(3) | да | | По умолчанию `RUB` |
-| `method` | VARCHAR(20) | да | | `card`, `apple_pay`; `sbp` зарезервирован |
-| `status` | VARCHAR(20) | да | | `created`, `succeeded`, `failed`, `refunded`, `expired` |
-| `idempotency_key` | VARCHAR(64) | да | UK | Ключ повторяемости (UUID v4) |
-| `failure_code` | VARCHAR(64) | нет | | Код отказа шлюза при `failed` |
-| `receipt_fiscal_id` | VARCHAR(64) | нет | | Фискальный признак чека |
-| `receipt_url` | VARCHAR(512) | нет | | Ссылка на чек |
-| `created_at` | TIMESTAMPTZ | да | | Создание попытки |
-| `paid_at` | TIMESTAMPTZ | нет | | Подтверждение оплаты |
+| `id` | bigint | да | PK | Идентификатор платежа |
+| `order_id` | bigint | да | FK → `orders` | Заказ |
+| `provider` | text | да | | Идентификатор шлюза |
+| `provider_payment_id` | text | да | UK | Идентификатор в шлюзе |
+| `amount` | numeric | да | | Сумма, больше нуля |
+| `currency` | char(3) | да | | По умолчанию `RUB` |
+| `method` | text | да | | `card`, `apple_pay`; `sbp` зарезервирован |
+| `status` | text | да | | `created`, `succeeded`, `failed`, `refunded`, `expired` |
+| `idempotency_key` | text | да | UK | Ключ повторяемости (UUID v4) |
+| `failure_code` | text | нет | | Код отказа шлюза при `failed` |
+| `receipt_fiscal_id` | text | нет | | Фискальный признак чека |
+| `receipt_url` | text | нет | | Ссылка на чек |
+| `created_at` | timestamptz | да | | Создание попытки |
+| `paid_at` | timestamptz | нет | | Подтверждение оплаты |
 
 Поля `failure_code`, `receipt_*`, `paid_at` — из
 [спецификации API платежей](../06-api/payments-api.md); чек формирует шлюз
@@ -188,46 +198,46 @@ ERD в нотации Crow's Foot (PlantUML + Mermaid) — в файле
 
 | Атрибут | Тип | Обязателен | Ключ | Описание |
 |---------|-----|------------|------|----------|
-| `id` | BIGINT | да | PK | Идентификатор заявки |
-| `payment_id` | BIGINT | да | FK → `payments` | Исходный платёж |
-| `ticket_id` | BIGINT | да | FK → `tickets` | Возвращаемый билет |
-| `amount` | NUMERIC(12,2) | да | | Сумма возврата, `CHECK (amount > 0)` |
-| `reason` | VARCHAR(32) | да | | `visitor_request`, `slot_canceled`, `duplicate_payment`, `payment_after_expiry` |
-| `status` | VARCHAR(20) | да | | `requested`, `approved`, `rejected`, `processing`, `succeeded`, `failed` |
-| `requested_by` | BIGINT | нет | FK → `users` | Инициатор; null для гостя |
-| `requested_at` | TIMESTAMPTZ | да | | Время заявки |
-| `decided_at` | TIMESTAMPTZ | нет | | Время решения поддержки |
-| `provider_refund_id` | VARCHAR(64) | нет | UK | Идентификатор возврата в шлюзе |
-| `comment` | VARCHAR(512) | нет | | Комментарий поддержки |
+| `id` | bigint | да | PK | Идентификатор заявки |
+| `payment_id` | bigint | да | FK → `payments` | Исходный платёж |
+| `ticket_id` | bigint | да | FK → `tickets` | Возвращаемый билет |
+| `amount` | numeric | да | | Сумма возврата, больше нуля |
+| `reason` | text | да | | `visitor_request`, `slot_canceled`, `duplicate_payment`, `payment_after_expiry` |
+| `status` | text | да | | `requested`, `approved`, `rejected`, `processing`, `succeeded`, `failed` |
+| `requested_by` | bigint | нет | FK → `users` | Инициатор; null для гостя |
+| `requested_at` | timestamptz | да | | Время заявки |
+| `decided_at` | timestamptz | нет | | Время решения поддержки |
+| `provider_refund_id` | text | нет | UK | Идентификатор возврата в шлюзе |
+| `comment` | text | нет | | Комментарий поддержки |
 
 Перечни `reason` и `status` зафиксированы в API платежей; логическая модель
 требует синхронизации (см. [payments-api.md](../06-api/payments-api.md), раздел 12).
 Один открытый возврат на билет (FR-08). Связь заявки с несколькими билетами —
-открытый вопрос (раздел 7).
+открытый вопрос (раздел 6).
 
 ### 3.10. `notifications`
 
 | Атрибут | Тип | Обязателен | Ключ | Описание |
 |---------|-----|------------|------|----------|
-| `id` | BIGINT | да | PK | Идентификатор уведомления |
-| `order_id` | BIGINT | да | FK → `orders` | Заказ |
-| `channel` | VARCHAR(10) | да | | `email`, `sms` |
-| `template` | VARCHAR(64) | да | | Шаблон сообщения |
-| `recipient` | VARCHAR(255) | да | | E-mail или телефон |
-| `status` | VARCHAR(20) | да | | `queued`, `sent`, `delivered`, `bounced`, `failed` |
-| `attempts` | INT | да | | Число попыток отправки, по умолчанию 0 |
-| `idempotency_key` | VARCHAR(64) | да | UK | Одно событие — одно письмо |
+| `id` | bigint | да | PK | Идентификатор уведомления |
+| `order_id` | bigint | да | FK → `orders` | Заказ |
+| `channel` | text | да | | `email`, `sms` |
+| `template` | text | да | | Шаблон сообщения |
+| `recipient` | text | да | | E-mail или телефон |
+| `status` | text | да | | `queued`, `sent`, `delivered`, `bounced`, `failed` |
+| `attempts` | int | да | | Число попыток отправки, по умолчанию 0 |
+| `idempotency_key` | text | да | UK | Одно событие — одно письмо |
 
 ### 3.11. `ticket_validations`
 
 | Атрибут | Тип | Обязателен | Ключ | Описание |
 |---------|-----|------------|------|----------|
-| `id` | BIGINT | да | PK | Идентификатор проверки |
-| `ticket_id` | BIGINT | да | FK → `tickets` | Проверяемый билет |
-| `turnstile_id` | VARCHAR(32) | да | | Идентификатор турникета |
-| `scanned_at` | TIMESTAMPTZ | да | | Момент сканирования |
-| `decision` | VARCHAR(10) | да | | `OPEN`, `DENY` |
-| `reason` | VARCHAR(64) | нет | | Причина отказа, например `ALREADY_USED` |
+| `id` | bigint | да | PK | Идентификатор проверки |
+| `ticket_id` | bigint | да | FK → `tickets` | Проверяемый билет |
+| `turnstile_id` | text | да | | Идентификатор турникета |
+| `scanned_at` | timestamptz | да | | Момент сканирования |
+| `decision` | text | да | | `OPEN`, `DENY` |
+| `reason` | text | нет | | Причина отказа, например `ALREADY_USED` |
 
 Append-only: исправление — новой записью (FR-06).
 
@@ -235,11 +245,11 @@ Append-only: исправление — новой записью (FR-06).
 
 | Атрибут | Тип | Обязателен | Ключ | Описание |
 |---------|-----|------------|------|----------|
-| `id` | BIGINT | да | PK | Идентификатор события |
-| `turnstile_id` | VARCHAR(32) | да | | Идентификатор турникета |
-| `ticket_id` | BIGINT | да | FK → `tickets` | Билет прохода |
-| `occurred_at` | TIMESTAMPTZ | да | | Момент прохода |
-| `offline` | BOOLEAN | да | | Пришло из офлайн-очереди |
+| `id` | bigint | да | PK | Идентификатор события |
+| `turnstile_id` | text | да | | Идентификатор турникета |
+| `ticket_id` | bigint | да | FK → `tickets` | Билет прохода |
+| `occurred_at` | timestamptz | да | | Момент прохода |
+| `offline` | boolean | да | | Пришло из офлайн-очереди |
 
 Append-only. Фактический проход, в том числе из офлайн-очереди турникета.
 
@@ -247,12 +257,12 @@ Append-only. Фактический проход, в том числе из оф
 
 | Атрибут | Тип | Обязателен | Ключ | Описание |
 |---------|-----|------------|------|----------|
-| `id` | BIGINT | да | PK | Идентификатор записи |
-| `actor_id` | BIGINT | да | FK → `users` | Кто выполнил действие |
-| `action` | VARCHAR(64) | да | | Действие |
-| `entity` | VARCHAR(64) | да | | Тип объекта |
-| `entity_id` | BIGINT | да | | Идентификатор объекта |
-| `at` | TIMESTAMPTZ | да | | Момент действия |
+| `id` | bigint | да | PK | Идентификатор записи |
+| `actor_id` | bigint | да | FK → `users` | Кто выполнил действие |
+| `action` | text | да | | Действие |
+| `entity` | text | да | | Тип объекта |
+| `entity_id` | bigint | да | | Идентификатор объекта |
+| `at` | timestamptz | да | | Момент действия |
 
 Append-only, хранение 3 года (NFR-05).
 
@@ -260,13 +270,13 @@ Append-only, хранение 3 года (NFR-05).
 
 | Атрибут | Тип | Обязателен | Ключ | Описание |
 |---------|-----|------------|------|----------|
-| `id` | BIGINT | да | PK | Идентификатор задачи |
-| `admin_id` | BIGINT | да | FK → `users` | Заказчик выгрузки |
-| `period_from` | DATE | да | | Начало периода |
-| `period_to` | DATE | да | | Конец периода |
-| `format` | VARCHAR(10) | да | | Формат выгрузки |
-| `status` | VARCHAR(20) | да | | `queued`, `running`, `done`, `failed` |
-| `file_url` | VARCHAR(512) | нет | | Ссылка на готовый файл |
+| `id` | bigint | да | PK | Идентификатор задачи |
+| `admin_id` | bigint | да | FK → `users` | Заказчик выгрузки |
+| `period_from` | date | да | | Начало периода |
+| `period_to` | date | да | | Конец периода |
+| `format` | text | да | | Формат выгрузки |
+| `status` | text | да | | `queued`, `running`, `done`, `failed` |
+| `file_url` | text | нет | | Ссылка на готовый файл |
 
 ## 4. Связи: типы и реализация
 
@@ -277,8 +287,8 @@ Append-only, хранение 3 года (NFR-05).
 | 1 | `users` — `orders` | 1:M | FK `orders.visitor_id`; null для гостя |
 | 2 | `orders` — `order_items` | 1:M (1..*) | FK `order_items.order_id` |
 | 3 | `ticket_types` — `order_items` | 1:M | FK `order_items.ticket_type_id` |
-| 4 | `orders` — `ticket_types` | M:M | Ассоциативная таблица `order_items` |
-| 5 | `orders` — `payments` | 1:M | FK `payments.order_id` + частичный уникальный индекс |
+| 4 | `orders` — `ticket_types` | M:M | Ассоциативная сущность `order_items` |
+| 5 | `orders` — `payments` | 1:M | FK `payments.order_id`; не более одной активной попытки |
 | 6 | `orders` — `reservations` | 1:M | FK `reservations.order_id` |
 | 7 | `time_slots` — `reservations` | 1:M | FK `reservations.slot_id` |
 | 8 | `orders` — `tickets` | 1:M | FK `tickets.order_id` |
@@ -301,8 +311,8 @@ Append-only, хранение 3 года (NFR-05).
 
 Правила:
 
-- Финансовые записи не удаляются: FK на `orders`, `payments` — `ON DELETE RESTRICT`,
-  отмена выражается статусом.
+- Финансовые записи не удаляются: отмена выражается статусом, а не удалением
+  (ограничения удаления — в [логической модели, раздел 5](logical-data-model.md#5-целостность-и-ограничения)).
 - Обязательность участия различается: у заказа минимум одна позиция
   (`orders ||--|{ order_items`), но билетов может не быть до оплаты
   (`orders ||--o{ tickets`).
@@ -312,7 +322,7 @@ Append-only, хранение 3 года (NFR-05).
 
 `orders` ↔ `ticket_types`: один заказ содержит несколько типов билетов,
 один тип билета встречается в множестве заказов. Прямая связь M:M в реляционной
-БД не реализуется — нужна промежуточная таблица.
+модели не реализуется — нужна ассоциативная сущность.
 
 Реализация — `order_items` с двумя внешними ключами:
 
@@ -323,60 +333,46 @@ Append-only, хранение 3 года (NFR-05).
 | `quantity`, `unit_price` | Собственные атрибуты связи |
 
 Это ассоциативная сущность, а не чистая связка: у неё есть собственный PK
-и атрибуты (количество, цена на момент покупки). `UNIQUE (order_id, ticket_type_id)`
+и атрибуты (количество, цена на момент покупки). Уникальность `(order_id, ticket_type_id)`
 запрещает две позиции одного типа в заказе.
 
 Потенциальный второй M:M — `refunds` ↔ `tickets`: API принимает список
 `ticketIds` в одной заявке. В текущей модели заявка ссылается на один билет
-(`refunds.ticket_id`); необходимость ассоциативной таблицы `refund_items` —
-открытый вопрос (раздел 7).
+(`refunds.ticket_id`); необходимость ассоциативной сущности `refund_items` —
+открытый вопрос (раздел 6).
 
 ### 4.4. Один-к-одному (1:1)
 
 Строгих связей 1:1 в модели нет. Если такая связь появится, она реализуется
-внешним ключом с ограничением `UNIQUE` либо общим первичным ключом у обеих таблиц.
+внешним ключом с ограничением уникальности либо общим первичным ключом у обеих сущностей.
 
 Ближайший случай — `orders` — `payments`. В логической модели связь была показана
 как 1:0..1, но по глоссарию и API платежей заказ имеет несколько попыток оплаты
 (неуспешные попытки не удаляются), то есть 1:M. Диаграмма логической модели
 исправлена на `1:M`. Бизнес-правило «не более одного активного платежа» —
-не 1:1, а частичный уникальный индекс (раздел 5).
+не 1:1, а ограничение целостности (см. [логическую модель, раздел 5](logical-data-model.md#5-целостность-и-ограничения)).
 
-## 5. Ограничения целостности
+## 5. Целостность и ограничения
 
-| Ограничение | Тип | Назначение |
-|-------------|-----|------------|
-| `users.email` | UNIQUE | Один аккаунт на e-mail |
-| `tickets.qr_code` | UNIQUE | Нельзя выпустить дубль билета |
-| `payments.idempotency_key` | UNIQUE | Защита от двойного списания |
-| `payments.provider_payment_id` | UNIQUE | Один платёж шлюза — одна запись |
-| `notifications.idempotency_key` | UNIQUE | Одно событие — одно письмо |
-| `order_items (order_id, ticket_type_id)` | UNIQUE | Одна позиция на тип билета в заказе |
-| `payments (order_id) WHERE status IN ('created', 'succeeded')` | Частичный UNIQUE | Не более одной активной и одной успешной попытки на заказ |
-| `refunds (ticket_id) WHERE status IN ('requested', 'approved', 'processing')` | Частичный UNIQUE | Один открытый возврат на билет |
-| `booked <= capacity` | CHECK + атомарный UPDATE | Нет перепродажи ёмкости |
-| `total_amount >= 0`, `quantity > 0`, `amount > 0` | CHECK | Нет отрицательных сумм и количеств |
-| `refunds.amount <= payments.amount` | Триггер / логика приложения | Нельзя вернуть больше, чем заплатили (межтабличное правило) |
-| FK на `orders`, `payments` | ON DELETE RESTRICT | Финансовые записи не удаляются |
+Полный перечень ограничений (UNIQUE, CHECK, правила удаления, инвариант
+`booked <= capacity`) описан в [логической модели, раздел 5](logical-data-model.md#5-целостность-и-ограничения)
+и не дублируется. Ключевые для ERD:
 
-Перечисленные значения статусов и ролей ограничиваются `CHECK`-выражениями
-со списком допустимых значений.
+- Уникальность `users.email`, `tickets.qr_code`, `payments.idempotency_key`,
+  `payments.provider_payment_id`, `notifications.idempotency_key`.
+- Составная уникальность `order_items (order_id, ticket_type_id)` — реализация M:M.
+- Бизнес-правила «не более одной активной попытки оплаты на заказ» и
+  «один открытый возврат на билет».
 
-## 6. Индексы
-
-Индексы для типовых запросов (история покупок, поиск истёкших резервов,
-расписание, сверка со шлюзом) зафиксированы в
-[логической модели, раздел 6](logical-data-model.md#6-индексы) и не дублируются.
-Частичные уникальные индексы из раздела 5 одновременно обслуживают проверки
-«активный платёж по заказу» и «открытый возврат по билету».
-
-## 7. Открытые вопросы
+## 6. Открытые вопросы
 
 | Вопрос | Кому | Статус |
 |--------|------|--------|
-| Заявка на возврат по нескольким билетам (`ticketIds` в API): нужна ли ассоциативная таблица `refund_items` (M:M `refunds` ↔ `tickets`)? | Product Owner | Открыт |
+| Заявка на возврат по нескольким билетам (`ticketIds` в API): нужна ли ассоциативная сущность `refund_items` (M:M `refunds` ↔ `tickets`)? | Product Owner | Открыт |
 | Метод `sbp` зарезервирован в модели, но не включён в API — оставлять ли в перечне `payments.method`? | Администрация | Открыт |
-| Нужна ли отдельная сущность «семейный билет» с составом участников? | Product Owner | Открыт (из логической модели) |
+
+Остальные открытые вопросы (семейный билет, история цен, мультитенантность) —
+в [логической модели, раздел 8](logical-data-model.md#8-открытые-вопросы).
 
 ## Связанные документы
 

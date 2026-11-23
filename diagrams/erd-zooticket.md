@@ -1,16 +1,16 @@
-# ERD ZooTicket — физическая модель данных
+# ERD ZooTicket — логическая модель данных
 
 | Поле | Значение |
 |------|----------|
 | Статус | draft |
 | Автор | Перешивалов Владислав |
-| Версия | 0.1 |
+| Версия | 0.2 |
 | Дата | 2026-11-23 |
-| Нотация | ER, Crow's Foot (физический уровень, PostgreSQL) |
+| Нотация | ER, Crow's Foot (логический уровень) |
 
-Диаграмма — графическое представление [физической ERD-модели](../zooticket/docs/05-data-model/erd.md):
-полные атрибуты, типы данных, ограничения и реализация связей описаны там.
-Сущности и связи согласованы с [логической моделью](../zooticket/docs/05-data-model/logical-data-model.md)
+Диаграмма — графическое представление [логической ERD-модели](../zooticket/docs/05-data-model/erd.md):
+сущности, атрибуты с логическими типами, ключи и кратность связей. Модель не привязана
+к конкретной СУБД. Состав сущностей и связи согласованы с [логической моделью](../zooticket/docs/05-data-model/logical-data-model.md)
 и [глоссарием](../zooticket/docs/00-context/glossary.md).
 
 Обозначения Crow's Foot: `||` — ровно один, `|o` — ноль или один,
@@ -34,172 +34,172 @@ hide circle
 
 ' ===== Identity & Access =====
 entity users {
-  * id : BIGINT <<PK>>
+  * id : bigint <<PK>>
   --
-  * email : VARCHAR(255) <<UK>>
-  * password_hash : VARCHAR(255)
-  * role : VARCHAR(20)
-  * status : VARCHAR(20)
-  * marketing_opt_in : BOOLEAN
-  * created_at : TIMESTAMPTZ
+  * email : text <<UK>>
+  * password_hash : text
+  * role : text
+  * status : text
+  * marketing_opt_in : boolean
+  * created_at : timestamptz
 }
 
 ' ===== Catalog & Schedule =====
 entity ticket_types {
-  * id : BIGINT <<PK>>
+  * id : bigint <<PK>>
   --
-  * code : VARCHAR(32) <<UK>>
-  * name : VARCHAR(100)
-  * price : NUMERIC(12,2)
-  * category : VARCHAR(32)
-  * active : BOOLEAN
+  * code : text <<UK>>
+  * name : text
+  * price : numeric
+  * category : text
+  * active : boolean
 }
 
 entity time_slots {
-  * id : BIGINT <<PK>>
+  * id : bigint <<PK>>
   --
-  * visit_date : DATE
-  * start_time : TIME
-  * end_time : TIME
-  * capacity : INT
-  * booked : INT
-  * status : VARCHAR(20)
+  * visit_date : date
+  * start_time : time
+  * end_time : time
+  * capacity : int
+  * booked : int
+  * status : text
 }
 
 ' ===== Sales & Reservations =====
 entity orders {
-  * id : BIGINT <<PK>>
+  * id : bigint <<PK>>
   --
-  * public_id : VARCHAR(16) <<UK>>
-  visitor_id : BIGINT <<FK>>
-  * email : VARCHAR(255)
-  * status : VARCHAR(20)
-  * total_amount : NUMERIC(12,2)
-  * currency : CHAR(3)
-  reservation_expires_at : TIMESTAMPTZ
-  * created_at : TIMESTAMPTZ
+  * public_id : text <<UK>>
+  visitor_id : bigint <<FK>>
+  * email : text
+  * status : text
+  * total_amount : numeric
+  * currency : char(3)
+  reservation_expires_at : timestamptz
+  * created_at : timestamptz
 }
 
 entity order_items {
-  * id : BIGINT <<PK>>
+  * id : bigint <<PK>>
   --
-  * order_id : BIGINT <<FK>>
-  * ticket_type_id : BIGINT <<FK>>
-  * quantity : INT
-  * unit_price : NUMERIC(12,2)
+  * order_id : bigint <<FK>>
+  * ticket_type_id : bigint <<FK>>
+  * quantity : int
+  * unit_price : numeric
 }
 
 entity reservations {
-  * id : BIGINT <<PK>>
+  * id : bigint <<PK>>
   --
-  * slot_id : BIGINT <<FK>>
-  * order_id : BIGINT <<FK>>
-  * quantity : INT
-  * expires_at : TIMESTAMPTZ
-  * state : VARCHAR(20)
+  * slot_id : bigint <<FK>>
+  * order_id : bigint <<FK>>
+  * quantity : int
+  * expires_at : timestamptz
+  * state : text
 }
 
 ' ===== Ticketing & QR =====
 entity tickets {
-  * id : BIGINT <<PK>>
+  * id : bigint <<PK>>
   --
-  * order_id : BIGINT <<FK>>
-  * slot_id : BIGINT <<FK>>
-  * ticket_type_id : BIGINT <<FK>>
-  * qr_code : TEXT <<UK>>
-  * status : VARCHAR(20)
-  * issued_at : TIMESTAMPTZ
-  used_at : TIMESTAMPTZ
+  * order_id : bigint <<FK>>
+  * slot_id : bigint <<FK>>
+  * ticket_type_id : bigint <<FK>>
+  * qr_code : text <<UK>>
+  * status : text
+  * issued_at : timestamptz
+  used_at : timestamptz
 }
 
 ' ===== Payments =====
 entity payments {
-  * id : BIGINT <<PK>>
+  * id : bigint <<PK>>
   --
-  * order_id : BIGINT <<FK>>
-  * provider : VARCHAR(32)
-  * provider_payment_id : VARCHAR(64) <<UK>>
-  * amount : NUMERIC(12,2)
-  * currency : CHAR(3)
-  * method : VARCHAR(20)
-  * status : VARCHAR(20)
-  * idempotency_key : VARCHAR(64) <<UK>>
-  failure_code : VARCHAR(64)
-  receipt_fiscal_id : VARCHAR(64)
-  receipt_url : VARCHAR(512)
-  * created_at : TIMESTAMPTZ
-  paid_at : TIMESTAMPTZ
+  * order_id : bigint <<FK>>
+  * provider : text
+  * provider_payment_id : text <<UK>>
+  * amount : numeric
+  * currency : char(3)
+  * method : text
+  * status : text
+  * idempotency_key : text <<UK>>
+  failure_code : text
+  receipt_fiscal_id : text
+  receipt_url : text
+  * created_at : timestamptz
+  paid_at : timestamptz
 }
 
 entity refunds {
-  * id : BIGINT <<PK>>
+  * id : bigint <<PK>>
   --
-  * payment_id : BIGINT <<FK>>
-  * ticket_id : BIGINT <<FK>>
-  * amount : NUMERIC(12,2)
-  * reason : VARCHAR(32)
-  * status : VARCHAR(20)
-  requested_by : BIGINT <<FK>>
-  * requested_at : TIMESTAMPTZ
-  decided_at : TIMESTAMPTZ
-  provider_refund_id : VARCHAR(64) <<UK>>
-  comment : VARCHAR(512)
+  * payment_id : bigint <<FK>>
+  * ticket_id : bigint <<FK>>
+  * amount : numeric
+  * reason : text
+  * status : text
+  requested_by : bigint <<FK>>
+  * requested_at : timestamptz
+  decided_at : timestamptz
+  provider_refund_id : text <<UK>>
+  comment : text
 }
 
 ' ===== Notifications =====
 entity notifications {
-  * id : BIGINT <<PK>>
+  * id : bigint <<PK>>
   --
-  * order_id : BIGINT <<FK>>
-  * channel : VARCHAR(10)
-  * template : VARCHAR(64)
-  * recipient : VARCHAR(255)
-  * status : VARCHAR(20)
-  * attempts : INT
-  * idempotency_key : VARCHAR(64) <<UK>>
+  * order_id : bigint <<FK>>
+  * channel : text
+  * template : text
+  * recipient : text
+  * status : text
+  * attempts : int
+  * idempotency_key : text <<UK>>
 }
 
 ' ===== Access Control =====
 entity ticket_validations {
-  * id : BIGINT <<PK>>
+  * id : bigint <<PK>>
   --
-  * ticket_id : BIGINT <<FK>>
-  * turnstile_id : VARCHAR(32)
-  * scanned_at : TIMESTAMPTZ
-  * decision : VARCHAR(10)
-  reason : VARCHAR(64)
+  * ticket_id : bigint <<FK>>
+  * turnstile_id : text
+  * scanned_at : timestamptz
+  * decision : text
+  reason : text
 }
 
 entity turnstile_events {
-  * id : BIGINT <<PK>>
+  * id : bigint <<PK>>
   --
-  * turnstile_id : VARCHAR(32)
-  * ticket_id : BIGINT <<FK>>
-  * occurred_at : TIMESTAMPTZ
-  * offline : BOOLEAN
+  * turnstile_id : text
+  * ticket_id : bigint <<FK>>
+  * occurred_at : timestamptz
+  * offline : boolean
 }
 
 ' ===== Admin & Support =====
 entity audit_log {
-  * id : BIGINT <<PK>>
+  * id : bigint <<PK>>
   --
-  * actor_id : BIGINT <<FK>>
-  * action : VARCHAR(64)
-  * entity : VARCHAR(64)
-  * entity_id : BIGINT
-  * at : TIMESTAMPTZ
+  * actor_id : bigint <<FK>>
+  * action : text
+  * entity : text
+  * entity_id : bigint
+  * at : timestamptz
 }
 
 ' ===== Analytics & Reporting =====
 entity export_jobs {
-  * id : BIGINT <<PK>>
+  * id : bigint <<PK>>
   --
-  * admin_id : BIGINT <<FK>>
-  * period_from : DATE
-  * period_to : DATE
-  * format : VARCHAR(10)
-  * status : VARCHAR(20)
-  file_url : VARCHAR(512)
+  * admin_id : bigint <<FK>>
+  * period_from : date
+  * period_to : date
+  * format : text
+  * status : text
+  file_url : text
 }
 
 ' ===== Связи (Crow's Foot) =====
@@ -232,14 +232,14 @@ note as N1
   Связь orders–payments: 1:M,
   несколько попыток оплаты,
   не более одной активной
-  (частичный уникальный индекс)
+  (бизнес-правило)
 end note
 @enduml
 ```
 
 ## 2. Mermaid — предпросмотр
 
-GitHub рендерит блок нативно. Типы данных — физические (PostgreSQL);
+GitHub рендерит блок нативно. Типы данных — логические, без привязки к СУБД;
 обязательность атрибутов и перечни статусов — в [описании модели](../zooticket/docs/05-data-model/erd.md).
 
 ```mermaid
@@ -264,19 +264,19 @@ erDiagram
 
     USERS {
         bigint id PK
-        varchar(255) email UK
-        varchar(255) password_hash
-        varchar(20) role
-        varchar(20) status
+        text email UK
+        text password_hash
+        text role
+        text status
         boolean marketing_opt_in
         timestamptz created_at
     }
     TICKET_TYPES {
         bigint id PK
-        varchar(32) code UK
-        varchar(100) name
-        numeric(12,2) price
-        varchar(32) category
+        text code UK
+        text name
+        numeric price
+        text category
         boolean active
     }
     TIME_SLOTS {
@@ -286,15 +286,15 @@ erDiagram
         time end_time
         int capacity
         int booked
-        varchar(20) status
+        text status
     }
     ORDERS {
         bigint id PK
-        varchar(16) public_id UK
+        text public_id UK
         bigint visitor_id FK
-        varchar(255) email
-        varchar(20) status
-        numeric(12,2) total_amount
+        text email
+        text status
+        numeric total_amount
         char(3) currency
         timestamptz reservation_expires_at
         timestamptz created_at
@@ -304,7 +304,7 @@ erDiagram
         bigint order_id FK
         bigint ticket_type_id FK
         int quantity
-        numeric(12,2) unit_price
+        numeric unit_price
     }
     RESERVATIONS {
         bigint id PK
@@ -312,7 +312,7 @@ erDiagram
         bigint order_id FK
         int quantity
         timestamptz expires_at
-        varchar(20) state
+        text state
     }
     TICKETS {
         bigint id PK
@@ -320,23 +320,23 @@ erDiagram
         bigint slot_id FK
         bigint ticket_type_id FK
         text qr_code UK
-        varchar(20) status
+        text status
         timestamptz issued_at
         timestamptz used_at
     }
     PAYMENTS {
         bigint id PK
         bigint order_id FK
-        varchar(32) provider
-        varchar(64) provider_payment_id UK
-        numeric(12,2) amount
+        text provider
+        text provider_payment_id UK
+        numeric amount
         char(3) currency
-        varchar(20) method
-        varchar(20) status
-        varchar(64) idempotency_key UK
-        varchar(64) failure_code
-        varchar(64) receipt_fiscal_id
-        varchar(512) receipt_url
+        text method
+        text status
+        text idempotency_key UK
+        text failure_code
+        text receipt_fiscal_id
+        text receipt_url
         timestamptz created_at
         timestamptz paid_at
     }
@@ -344,36 +344,36 @@ erDiagram
         bigint id PK
         bigint payment_id FK
         bigint ticket_id FK
-        numeric(12,2) amount
-        varchar(32) reason
-        varchar(20) status
+        numeric amount
+        text reason
+        text status
         bigint requested_by FK
         timestamptz requested_at
         timestamptz decided_at
-        varchar(64) provider_refund_id UK
-        varchar(512) comment
+        text provider_refund_id UK
+        text comment
     }
     NOTIFICATIONS {
         bigint id PK
         bigint order_id FK
-        varchar(10) channel
-        varchar(64) template
-        varchar(255) recipient
-        varchar(20) status
+        text channel
+        text template
+        text recipient
+        text status
         int attempts
-        varchar(64) idempotency_key UK
+        text idempotency_key UK
     }
     TICKET_VALIDATIONS {
         bigint id PK
         bigint ticket_id FK
-        varchar(32) turnstile_id
+        text turnstile_id
         timestamptz scanned_at
-        varchar(10) decision
-        varchar(64) reason
+        text decision
+        text reason
     }
     TURNSTILE_EVENTS {
         bigint id PK
-        varchar(32) turnstile_id
+        text turnstile_id
         bigint ticket_id FK
         timestamptz occurred_at
         boolean offline
@@ -381,8 +381,8 @@ erDiagram
     AUDIT_LOG {
         bigint id PK
         bigint actor_id FK
-        varchar(64) action
-        varchar(64) entity
+        text action
+        text entity
         bigint entity_id
         timestamptz at
     }
@@ -391,15 +391,15 @@ erDiagram
         bigint admin_id FK
         date period_from
         date period_to
-        varchar(10) format
-        varchar(20) status
-        varchar(512) file_url
+        text format
+        text status
+        text file_url
     }
 ```
 
 ## Связанные документы
 
-- [Физическая ERD-модель](../zooticket/docs/05-data-model/erd.md)
+- [Логическая ERD-модель](../zooticket/docs/05-data-model/erd.md)
 - [Логическая модель данных](../zooticket/docs/05-data-model/logical-data-model.md)
 - [Каталог сущностей](../zooticket/docs/05-data-model/entities/README.md)
 - [Индекс диаграмм](../zooticket/diagrams/README.md)
