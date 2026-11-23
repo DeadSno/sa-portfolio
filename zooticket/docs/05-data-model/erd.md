@@ -382,6 +382,7 @@ Append-only, хранение 3 года (NFR-05).
 
 - [Логическая модель данных](logical-data-model.md)
 - [Каталог сущностей](entities/README.md)
+- [SQL-скрипт и примеры запросов](sql-examples.md)
 - [ERD-диаграмма Crow's Foot](../../../diagrams/erd-zooticket.md)
 - [Спецификация API платежей](../06-api/payments-api.md)
 - [Глоссарий](../00-context/glossary.md)
