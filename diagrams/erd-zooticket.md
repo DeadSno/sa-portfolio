@@ -17,7 +17,9 @@
 `}o` — ноль или много, `}|` — один или много. В PlantUML `*` перед атрибутом —
 NOT NULL, `<<PK>>` / `<<FK>>` / `<<UK>>` — первичный, внешний и уникальный ключи.
 
-Готовое изображение диаграммы — [erd-zooticket.png](erd-zooticket.png).
+Готовые изображения диаграммы: [erd-zooticket.svg](erd-zooticket.svg) — векторный формат
+(чёткий при любом увеличении, рекомендуется для просмотра и печати) и
+[erd-zooticket.png](erd-zooticket.png) — растровый предпросмотр.
 
 ![ERD ZooTicket в нотации Crow's Foot](erd-zooticket.png)
 
