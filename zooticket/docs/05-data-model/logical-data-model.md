@@ -48,7 +48,7 @@ erDiagram
     }
     ORDERS ||--|{ ORDER_ITEMS : "содержит"
     ORDERS ||--o{ TICKETS : "порождает"
-    ORDERS ||--o| PAYMENTS : "оплачивается"
+    ORDERS ||--o{ PAYMENTS : "оплачивается"
     ORDERS ||--o{ RESERVATIONS : "резервирует"
     ORDERS ||--o{ NOTIFICATIONS : "уведомляет о"
     TIME_SLOTS ||--o{ TICKETS : "привязан к"
@@ -306,6 +306,7 @@ stateDiagram-v2
 
 ## Связанные документы
 
+- [Физическая ERD-модель](erd.md)
 - [Каталог сущностей](entities/README.md)
 - [Спецификация API](../06-api/api-specification.md)
 - [Интеграция: платёжный шлюз](../04-integrations/payment-gateway.md)

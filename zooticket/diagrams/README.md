@@ -16,6 +16,7 @@
 | Диаграмма | Нотация | Что показывает | Файл |
 |-----------|---------|----------------|------|
 | Ядро ZooTicket | UML 2.5 Class | Сущности домена, их атрибуты и связи: пользователи, заказ, билет, слот, оплата, турникет | [class-zooticket-core.md](../../diagrams/class-zooticket-core.md) |
+| ERD ZooTicket | ER, Crow's Foot | Физическая модель: сущности, атрибуты, типы данных, связи 1:M и M:M | [erd-zooticket.md](../../diagrams/erd-zooticket.md) |
 | Жизненный цикл билета | UML State Machine | Статусы билета и переходы: выпущен, использован, возвращён, аннулирован | [state-ticket-lifecycle.md](../../diagrams/state-ticket-lifecycle.md) |
 | Возврат билета онлайн | UML Activity | Поток возврата: проверка срока, заявка, решение поддержки, возврат средств | [activity-online-ticket-return.md](../../diagrams/activity-online-ticket-return.md) |
 

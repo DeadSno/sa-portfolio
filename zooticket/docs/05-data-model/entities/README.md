@@ -87,6 +87,7 @@ flowchart LR
 ## Связанные документы
 
 - [Логическая модель данных](../logical-data-model.md)
+- [Физическая ERD-модель](../erd.md)
 - [Спецификация API](../../06-api/api-specification.md)
 - [Глоссарий](../../00-context/glossary.md)
 - [Архитектурный стиль](../../09-architecture/architecture-style.md)
