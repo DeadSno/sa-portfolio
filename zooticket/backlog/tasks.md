@@ -41,8 +41,12 @@
 | T-15 | Построить логическую модель данных | аналитика | Must | Готово | [logical-data-model.md](../docs/05-data-model/logical-data-model.md) |
 | T-16 | Составить каталог сущностей с правилами именования | документация | Should | Готово | [entities/README.md](../docs/05-data-model/entities/README.md) |
 | T-17 | Описать REST API и соглашения об ошибках | аналитика | Must | Готово | [api-specification.md](../docs/06-api/api-specification.md) |
-| T-18 | Подготовить `openapi.yaml` по спецификации | разработка | Must | Открыто | — |
+| T-18 | Подготовить `openapi.yaml` по спецификации | разработка | Must | В работе | [openapi.yaml](../docs/06-api/openapi.yaml) — заказы, платежи, возвраты, webhook |
 | T-19 | Описать физическую модель (DDL) для схемы `sales` | разработка | Should | Открыто | — |
+| T-34 | Детализировать API платежей: операции, статусы, коды ошибок | аналитика | Must | Готово | [payments-api.md](../docs/06-api/payments-api.md), [openapi.yaml](../docs/06-api/openapi.yaml) |
+| T-35 | Дополнить тест-кейсы сценариями API платежей (S-01…S-14) | тестирование | Should | Открыто | — |
+| T-36 | Зафиксировать перечень значений `refunds.status` в модели данных | аналитика | Should | Открыто | — |
+| T-37 | Дополнить `openapi.yaml` разделами каталога, билетов, контроля доступа и аналитики | аналитика | Must | Открыто | [openapi.yaml](../docs/06-api/openapi.yaml) |
 
 ## 4. Интеграции
 

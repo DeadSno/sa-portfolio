@@ -21,6 +21,26 @@
       "figma": {
         "type": "remote",
         "url": "https://mcp.figma.com/mcp"
+      },
+      "duckdb": {
+        "type": "local",
+        "command": [
+          "C:\\Users\\TshK\\.dsh\\uv\\bin\\mcp-server-duckdb.exe",
+          "--db-path",
+          "C:\\analytics\\aston-system-analyst-portfolio\\data\\analytics.duckdb"
+        ]
+      },
+      "git": {
+        "type": "local",
+        "command": [
+          "C:\\Users\\TshK\\.dsh\\uv\\bin\\mcp-server-git.exe",
+          "--repository",
+          "C:\\analytics\\aston-system-analyst-portfolio"
+        ]
+      },
+      "search": {
+        "type": "local",
+        "command": ["C:\\Users\\TshK\\.dsh\\uv\\bin\\duckduckgo-mcp-server.exe"]
       }
     }
   }

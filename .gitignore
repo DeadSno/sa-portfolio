@@ -168,3 +168,7 @@ prototype-check.png
 
 # Копии конфликтов Syncthing
 *sync-conflict*
+
+# Локальная база DuckDB (создаётся MCP-сервером, не коммитится)
+data/*.duckdb
+data/*.duckdb.wal

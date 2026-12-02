@@ -168,4 +168,6 @@ sequenceDiagram
 - [Функциональные требования (FR-03)](../01-requirements/functional-requirements.md)
 - [Модель данных: Payment](../05-data-model/logical-data-model.md)
 - [Спецификация API](../06-api/api-specification.md)
+- [Спецификация API платежей](../06-api/payments-api.md)
+- [Контракт OpenAPI: заказы, платежи, возвраты](../06-api/openapi.yaml)
 - [Шаблон интеграции](../../templates/integration-template.md)
