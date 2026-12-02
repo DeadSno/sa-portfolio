@@ -1,0 +1,1700 @@
+openapi: 3.0.3
+
+info:
+  title: ZooTicket тАФ API ╨┐╨╛╨║╤Г╨┐╨║╨╕ ╨╕ ╨╛╨┐╨╗╨░╤В╤Л ╨▒╨╕╨╗╨╡╤В╨╛╨▓
+  version: 0.1.0
+  description: |
+    ╨Ъ╨╛╨╜╤В╤А╨░╨║╤В HTTP API ZooTicket ╨▓ ╤З╨░╤Б╤В╨╕ ╨┐╨╛╨║╤Г╨┐╨║╨╕ ╨╕ ╨╛╨┐╨╗╨░╤В╤Л ╨▒╨╕╨╗╨╡╤В╨╛╨▓: ╨╖╨░╨║╨░╨╖╤Л,
+    ╨┐╨╗╨░╤В╨╡╨╢╨╕, ╨▓╨╛╨╖╨▓╤А╨░╤В╤Л ╨╕ ╨┐╤А╨╕╤С╨╝ ╤Б╨╛╨▒╤Л╤В╨╕╨╣ ╨┐╨╗╨░╤В╤С╨╢╨╜╨╛╨│╨╛ ╤И╨╗╤О╨╖╨░.
+
+    ╨Ъ╨╛╨╜╤В╤А╨░╨║╤В ╨╛╨┐╨╕╤Б╤Л╨▓╨░╨╡╤В ╤В╤А╨╕ ╨▓╨╖╨░╨╕╨╝╨╛╨┤╨╡╨╣╤Б╤В╨▓╨╕╤П:
+
+    1. **╨Ъ╨╗╨╕╨╡╨╜╤В╤Б╨║╨╕╨╣ API** тАФ ╨▒╤А╨░╤Г╨╖╨╡╤А ╨┐╨╛╤Б╨╡╤В╨╕╤В╨╡╨╗╤П ╨╕ ╨╝╨╛╨▒╨╕╨╗╤М╨╜╨╛╨╡ ╨┐╤А╨╕╨╗╨╛╨╢╨╡╨╜╨╕╨╡ ╨▓╤Л╨╖╤Л╨▓╨░╤О╤В
+       ╨╛╨┐╨╡╤А╨░╤Ж╨╕╨╕ ╨╖╨░╨║╨░╨╖╨╛╨▓, ╨┐╨╗╨░╤В╨╡╨╢╨╡╨╣ ╨╕ ╨▓╨╛╨╖╨▓╤А╨░╤В╨╛╨▓.
+    2. **Webhook ╤И╨╗╤О╨╖╨░** тАФ ╨┐╨╗╨░╤В╤С╨╢╨╜╤Л╨╣ ╤И╨╗╤О╨╖ ╨┐╤А╨╕╤Б╤Л╨╗╨░╨╡╤В ╤Б╨╛╨▒╤Л╤В╨╕╤П `payment.*` ╨╕
+       `refund.*` ╤Б HMAC-╨┐╨╛╨┤╨┐╨╕╤Б╤М╤О; ╤Н╤В╨╛ ╨╡╨┤╨╕╨╜╤Б╤В╨▓╨╡╨╜╨╜╤Л╨╣ ╨╕╤Б╤В╨╛╤З╨╜╨╕╨║ ╨╕╤Б╤В╨╕╨╜╤Л ╨╛ ╤Б╤В╨░╤В╤Г╤Б╨╡
+       ╨┐╨╗╨░╤В╨╡╨╢╨░.
+    3. **╨Ш╤Б╤Е╨╛╨┤╤П╤Й╨╕╨╣ ╨▓╤Л╨╖╨╛╨▓ ╤И╨╗╤О╨╖╨░** тАФ ╨╝╨╛╨┤╤Г╨╗╤М Payments ╤Б╨╛╨╖╨┤╨░╤С╤В ╨┐╨╗╨░╤В╤С╨╢ ╨╕ ╨▓╨╛╨╖╨▓╤А╨░╤В ╨╜╨░
+       ╤Б╤В╨╛╤А╨╛╨╜╨╡ ╨┐╤А╨╛╨▓╨░╨╣╨┤╨╡╤А╨░; ╤Б╨┐╨╡╤Ж╨╕╤Д╨╕╨║╨░╤Ж╨╕╤П ╨┐╤А╨╛╨▓╨░╨╣╨┤╨╡╤А╨░ ╨▓ ╤Н╤В╨╛╤В ╤Д╨░╨╣╨╗ ╨╜╨╡ ╨▓╤Е╨╛╨┤╨╕╤В,
+       ╨┐╤А╨░╨▓╨╕╨╗╨░ ╨▓╤Л╨╖╨╛╨▓╨░ ╨╖╨░╤Д╨╕╨║╤Б╨╕╤А╨╛╨▓╨░╨╜╤Л ╨▓ `payment-gateway.md`.
+
+    ╨Ъ╨╛╨╜╤В╤А╨░╨║╤В-╨┐╨╡╤А╨▓╤Л╨╣ ╨┐╨╛╨┤╤Е╨╛╨┤: ╤Д╨░╨╣╨╗ тАФ ╨╡╨┤╨╕╨╜╤Л╨╣ ╨╕╤Б╤В╨╛╤З╨╜╨╕╨║ ╨┐╤А╨░╨▓╨┤╤Л ╨┤╨╗╤П ╤Д╤А╨╛╨╜╤В╨╡╨╜╨┤╨░,
+    ╨▒╤Н╨║╨╡╨╜╨┤╨░ ╨╕ ╤В╨╡╤Б╤В-╨║╨╡╨╣╤Б╨╛╨▓. ╨С╨╕╨╖╨╜╨╡╤Б-╨┐╤А╨░╨▓╨╕╨╗╨░, ╨╢╨╕╨╖╨╜╨╡╨╜╨╜╤Л╨╡ ╤Ж╨╕╨║╨╗╤Л ╤Б╤В╨░╤В╤Г╤Б╨╛╨▓ ╨╕ ╤Б╤Ж╨╡╨╜╨░╤А╨╕╨╕
+    ╨┐╤А╨╕╤С╨╝╨║╨╕ тАФ ╨▓ `payments-api.md`; ╨╛╨▒╤Й╨╕╨╡ ╤Б╨╛╨│╨╗╨░╤И╨╡╨╜╨╕╤П API тАФ ╨▓
+    `api-specification.md`.
+
+    ╨Ф╨░╨╜╨╜╤Л╨╡ ╨▒╨░╨╜╨║╨╛╨▓╤Б╨║╨╕╤Е ╨║╨░╤А╤В ╤З╨╡╤А╨╡╨╖ API ZooTicket ╨╜╨╡ ╨┐╤А╨╛╤Е╨╛╨┤╤П╤В: ╨╛╨┐╨╗╨░╤В╨░ ╨▓╤Л╨┐╨╛╨╗╨╜╤П╨╡╤В╤Б╤П
+    ╨╜╨░ hosted-╤Б╤В╤А╨░╨╜╨╕╤Ж╨╡ ╤И╨╗╤О╨╖╨░, ╨┐╨╛╤Н╤В╨╛╨╝╤Г ╨║╨░╤А╤В╨╛╤З╨╜╤Л╨╡ ╨┐╨╛╨╗╤П ╨▓ ╨║╨╛╨╜╤В╤А╨░╨║╤В╨╡ ╨╛╤В╤Б╤Г╤В╤Б╤В╨▓╤Г╤О╤В.
+  contact:
+    name: ╨Я╨╡╤А╨╡╤И╨╕╨▓╨░╨╗╨╛╨▓ ╨Т╨╗╨░╨┤╨╕╤Б╨╗╨░╨▓
+  license:
+    name: ╨г╤З╨╡╨▒╨╜╤Л╨╣ ╨┐╤А╨╛╨╡╨║╤В Aston
+  x-integration-card:
+    name: ╨Я╨╛╨║╤Г╨┐╨║╨░ ╨╕ ╨╛╨┐╨╗╨░╤В╨░ ╨▒╨╕╨╗╨╡╤В╨╛╨▓
+    goal: ╨Ф╨╛╨▓╨╡╤Б╤В╨╕ ╨╖╨░╨║╨░╨╖ ╨╛╤В ╨▓╤Л╨▒╨╛╤А╨░ ╤Б╨╗╨╛╤В╨░ ╨┤╨╛ ╨╛╨┐╨╗╨░╤З╨╡╨╜╨╜╨╛╨│╨╛ ╨╖╨░╨║╨░╨╖╨░ ╤Б ╤Н╨╗╨╡╨║╤В╤А╨╛╨╜╨╜╤Л╨╝╨╕ ╨▒╨╕╨╗╨╡╤В╨░╨╝╨╕ ╨╕ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨░╤В╤М ╨▓╨╛╨╖╨▓╤А╨░╤В ╤Б╤А╨╡╨┤╤Б╤В╨▓
+    participants:
+      - ZooTicket тАФ ╨▓╨╡╨▒-╨┐╤А╨╕╨╗╨╛╨╢╨╡╨╜╨╕╨╡ ╨╕ ╨╝╨╛╨┤╤Г╨╗╤М Payments
+      - ╨Я╨╗╨░╤В╤С╨╢╨╜╤Л╨╣ ╤И╨╗╤О╨╖ (╨║╨░╤А╤В╤Л, Apple Pay, ╨б╨С╨Я)
+      - ╨Я╨╛╤Б╨╡╤В╨╕╤В╨╡╨╗╤М ╨╕ ╤Б╨╛╤В╤А╤Г╨┤╨╜╨╕╨║ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨╕
+    dataOwner:
+      - ╨Я╨╗╨░╤В╤С╨╢╨╜╤Л╨╣ ╤И╨╗╤О╨╖ тАФ ╤Б╤В╨░╤В╤Г╤Б ╨┐╨╗╨░╤В╨╡╨╢╨░, ╤Д╨░╨║╤В ╨▓╨╛╨╖╨▓╤А╨░╤В╨░, ╤Д╨╕╤Б╨║╨░╨╗╤М╨╜╤Л╨╣ ╤З╨╡╨║
+      - ZooTicket тАФ ╨╖╨░╨║╨░╨╖, ╤Б╨╛╤Б╤В╨░╨▓ ╨▒╨╕╨╗╨╡╤В╨╛╨▓, ╤А╨╡╨╖╨╡╤А╨▓ ╤С╨╝╨║╨╛╤Б╤В╨╕, ╤Б╤В╨░╤В╤Г╤Б ╨╖╨░╤П╨▓╨║╨╕ ╨╜╨░ ╨▓╨╛╨╖╨▓╤А╨░╤В
+    initiator: ╨Ъ╨╗╨╕╨╡╨╜╤В ╨╕╨╗╨╕ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨░ ╨╕╨╜╨╕╤Ж╨╕╨╕╤А╤Г╤О╤В ╨╛╨┐╨╡╤А╨░╤Ж╨╕╤О, ╨╝╨╛╨┤╤Г╨╗╤М Payments ╨▓╤Л╨╖╤Л╨▓╨░╨╡╤В ╤И╨╗╤О╨╖, ╤И╨╗╤О╨╖ ╨┐╤А╨╕╤Б╤Л╨╗╨░╨╡╤В webhook
+    direction: ╨б╨╕╨╜╤Е╤А╨╛╨╜╨╜╤Л╨╣ ╨╖╨░╨┐╤А╨╛╤Б-╨╛╤В╨▓╨╡╤В ╨┤╨╗╤П ╨║╨╗╨╕╨╡╨╜╤В╤Б╨║╨╛╨│╨╛ API, ╨░╤Б╨╕╨╜╤Е╤А╨╛╨╜╨╜╤Л╨╣ webhook ╨╛╤В ╤И╨╗╤О╨╖╨░, ╨╕╤Б╤Е╨╛╨┤╤П╤Й╨╕╨╡ HTTPS-╨▓╤Л╨╖╨╛╨▓╤Л ╨║ ╤И╨╗╤О╨╖╤Г
+    trigger: ╨Э╨░╨╢╨░╤В╨╕╨╡ ┬л╨Ю╨┐╨╗╨░╤В╨╕╤В╤М┬╗ ╨╜╨░ ╤Б╤В╤А╨░╨╜╨╕╤Ж╨╡ ╨╖╨░╨║╨░╨╖╨░, ╤А╨╡╤И╨╡╨╜╨╕╨╡ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨╕ ╨┐╨╛ ╨▓╨╛╨╖╨▓╤А╨░╤В╤Г, ╤Б╨╛╨▒╤Л╤В╨╕╨╡ ╤И╨╗╤О╨╖╨░
+    protocol: HTTPS REST, JSON; webhook тАФ POST JSON ╤Б HMAC-╨┐╨╛╨┤╨┐╨╕╤Б╤М╤О
+    authentication: JWT ╨┤╨╗╤П ╨┐╨╛╤Б╨╡╤В╨╕╤В╨╡╨╗╤П ╨╕ ╤Б╨╛╤В╤А╤Г╨┤╨╜╨╕╨║╨░, X-Order-Token ╨┤╨╗╤П ╨│╨╛╤Б╤В╨╡╨▓╨╛╨│╨╛ ╨╖╨░╨║╨░╨╖╨░, HMAC-SHA256 ╨┤╨╗╤П webhook, mTLS ╨╕ ╨║╨╗╤О╤З ╨┤╨╗╤П ╨╕╤Б╤Е╨╛╨┤╤П╤Й╨╕╤Е ╨▓╤Л╨╖╨╛╨▓╨╛╨▓ ╤И╨╗╤О╨╖╨░
+    authorization: visitor тАФ ╤Б╨▓╨╛╨╕ ╨╖╨░╨║╨░╨╖╤Л; support тАФ ╨╖╨░╨║╨░╨╖╤Л ╨╕ ╨▓╨╛╨╖╨▓╤А╨░╤В╤Л ╨▓╤Б╨╡╤Е ╨┐╨╛╤Б╨╡╤В╨╕╤В╨╡╨╗╨╡╨╣; admin тАФ ╨╜╨░╤Б╤В╤А╨╛╨╣╨║╨╕ ╨╕ ╨░╨╜╨░╨╗╨╕╤В╨╕╨║╨░; ╤И╨╗╤О╨╖ тАФ ╤В╨╛╨╗╤М╨║╨╛ webhook
+    contract: ╨н╤В╨╛╤В OpenAPI-╤Д╨░╨╣╨╗; ╨┐╤А╨░╨▓╨╕╨╗╨░ ╨╕ ╤Б╤В╨░╤В╤Г╤Б╤Л тАФ payments-api.md; ╨╕╨╜╤В╨╡╨│╤А╨░╤Ж╨╕╤П тАФ payment-gateway.md
+    dataMapping: ╨Т╨╜╤Г╤В╤А╨╡╨╜╨╜╨╕╨╡ ╤З╨╕╤Б╨╗╨╛╨▓╤Л╨╡ id ╨╕ ╨┐╤Г╨▒╨╗╨╕╤З╨╜╤Л╨╣ ╨╜╨╛╨╝╨╡╤А ╨╖╨░╨║╨░╨╖╨░ ZT-NNNNNN; ╤Б╤Г╨╝╨╝╤Л ╨▓ ╨╛╨▒╤К╨╡╨║╤В╨╡ Money; ╤Б╤В╨░╤В╤Г╤Б╤Л ╤И╨╗╤О╨╖╨░ ╨┐╤А╨╕╨▓╨╛╨┤╤П╤В╤Б╤П ╨║ created, succeeded, failed, expired, refunded
+    volume: ╨Ф╨╛ 5000 ╨╛╨┤╨╜╨╛╨▓╤А╨╡╨╝╨╡╨╜╨╜╤Л╤Е ╨┐╨╛╨╗╤М╨╖╨╛╨▓╨░╤В╨╡╨╗╨╡╨╣, ╨┐╨╕╨║ 50 ╨┐╨╗╨░╤В╨╡╨╢╨╡╨╣ ╨▓ ╨╝╨╕╨╜╤Г╤В╤Г, ╤А╨░╨╖╨╝╨╡╤А ╤Б╨╛╨╛╨▒╤Й╨╡╨╜╨╕╤П ╨┤╨╛ 64 ╨Ъ╨С
+    latency: POST /payments p95 ╨╜╨╡ ╨▒╨╛╨╗╨╡╨╡ 800 ╨╝╤Б, GET ╤Б╤В╨░╤В╤Г╤Б╨░ p95 ╨╜╨╡ ╨▒╨╛╨╗╨╡╨╡ 150 ╨╝╤Б, ╨╛╨▒╤А╨░╨▒╨╛╤В╨║╨░ webhook ╨╜╨╡ ╨▒╨╛╨╗╨╡╨╡ 2 ╤Б
+    errors: ╨Я╤А╨╛╨▒╨╗╨╡╨╝╨░ RFC 9457 ╤Б ╨┐╨╛╨╗╨╡╨╝ code; ╨╝╨░╤В╤А╨╕╤Ж╨░ ╨╛╤И╨╕╨▒╨╛╨║ тАФ ╨▓ x-error-matrix
+    retries: ╨Ъ╨╗╨╕╨╡╨╜╤В тАФ ╤В╨╛╨╗╤М╨║╨╛ ╨┤╨╗╤П 429, 503, 504; ╨╝╨╛╨┤╤Г╨╗╤М Payments тАФ 3 ╨┐╨╛╨┐╤Л╤В╨║╨╕ 1, 4, 16 ╤Б; webhook тАФ ╨┐╨╛╨▓╤В╨╛╤А╤Л ╤И╨╗╤О╨╖╨░ ╨▓ ╤В╨╡╤З╨╡╨╜╨╕╨╡ 24 ╤З╨░╤Б╨╛╨▓
+    idempotency: Idempotency-Key (UUID v4, 24 ╤З╨░╤Б╨░) ╨┤╨╗╤П POST; webhook ╨┤╨╡╨┤╤Г╨┐╨╗╨╕╤Ж╨╕╤А╤Г╨╡╤В╤Б╤П ╨┐╨╛ eventId ╨╕ providerPaymentId
+    consistency: Eventual; ╨╖╨░╨║╨░╨╖ ╨╛╤Б╤В╨░╤С╤В╤Б╤П pending ╨┤╨╛ webhook ╨╕╨╗╨╕ ╤Б╨╕╨╜╤Е╤А╨╛╨╜╨╜╨╛╨│╨╛ succeeded; ╨┐╤А╨╕ ╤А╨░╤Б╤Е╨╛╨╢╨┤╨╡╨╜╨╕╨╕ тАФ ╨╡╨╢╨╡╨┤╨╜╨╡╨▓╨╜╨░╤П ╤Б╨▓╨╡╤А╨║╨░ ╨╕ ╤А╤Г╤З╨╜╨╛╨╣ ╤А╨░╨╖╨▒╨╛╤А
+    versioning: ╨Т╨╡╤А╤Б╨╕╤П ╨▓ ╨┐╤Г╤В╨╕ /api/v1; ╨╛╨▒╤А╨░╤В╨╜╨░╤П ╤Б╨╛╨▓╨╝╨╡╤Б╤В╨╕╨╝╨╛╤Б╤В╤М; ╨╜╨╛╨▓╤Л╨╡ ╨┐╨╛╨╗╤П ╤В╨╛╨╗╤М╨║╨╛ ╨╛╨┐╤Ж╨╕╨╛╨╜╨░╨╗╤М╨╜╤Л╨╝╨╕, ╤Г╨┤╨░╨╗╨╡╨╜╨╕╨╡ тАФ ╤З╨╡╤А╨╡╨╖ deprecation
+    monitoring: p95 ╨╕ p99, ╨┤╨╛╨╗╤П ╨╛╤И╨╕╨▒╨╛╨║, PAYMENT_TIMEOUT, ╨╗╨░╨│ ╨╛╤З╨╡╤А╨╡╨┤╨╕ webhook, ╤А╨░╤Б╤Е╨╛╨╢╨┤╨╡╨╜╨╕╤П ╤Б╨▓╨╡╤А╨║╨╕, ╨▓╨╛╨╖╨▓╤А╨░╤В╤Л ╨▓ ╨╛╨▒╤А╨░╨▒╨╛╤В╨║╨╡ ╨▒╨╛╨╗╨╡╨╡ 24 ╤З╨░╤Б╨╛╨▓
+    security: TLS 1.2 ╨╕ ╨▓╤Л╤И╨╡, ╨▒╨╡╨╖ ╤Е╤А╨░╨╜╨╡╨╜╨╕╤П PAN, ╤В╨╛╨║╨╡╨╜╨╕╨╖╨░╤Ж╨╕╤П ╤Г ╤И╨╗╤О╨╖╨░, HMAC-╨┐╨╛╨┤╨┐╨╕╤Б╤М ╤Б ╤А╨╛╤В╨░╤Ж╨╕╨╡╨╣, allowlist IP, ╨╢╤Г╤А╨╜╨░╨╗ ╨░╤Г╨┤╨╕╤В╨░, NFR-05
+    testing: Sandbox ╤И╨╗╤О╨╖╨░, ╤В╨╡╤Б╤В╨╛╨▓╤Л╨╡ ╨║╨░╤А╤В╤Л, mock 5xx ╨╕ timeout, ╨║╨╛╨╜╤В╤А╨░╨║╤В╨╜╤Л╨╡ ╤В╨╡╤Б╤В╤Л ╨┐╨╛ ╤Н╤В╨╛╨╝╤Г ╤Д╨░╨╣╨╗╤Г, ╤Б╤Ж╨╡╨╜╨░╤А╨╕╨╕ ╨┐╤А╨╕╤С╨╝╨║╨╕ S-01тАжS-14
+    owners:
+      - ╨Т╨╗╨░╨┤╨╡╨╗╨╡╤Ж ╨╕╨╜╤В╨╡╨│╤А╨░╤Ж╨╕╨╕ тАФ ╨╝╨╛╨┤╤Г╨╗╤М Payments
+      - ╨н╤Б╨║╨░╨╗╨░╤Ж╨╕╤П тАФ ╨┤╨╡╨╢╤Г╤А╨╜╤Л╨╣ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨╕ ╨╕ ╨▓╨╗╨░╨┤╨╡╨╗╨╡╤Ж ╨┐╨╗╨░╤В╤С╨╢╨╜╨╛╨│╨╛ ╤И╨╗╤О╨╖╨░
+  x-error-matrix:
+    - situation: ╨Э╨╡╨▓╨╡╤А╨╜╤Л╨╣ JSON ╨╕╨╗╨╕ ╨╛╤В╤Б╤Г╤В╤Б╤В╨▓╤Г╨╡╤В ╨╛╨▒╤П╨╖╨░╤В╨╡╨╗╤М╨╜╨╛╨╡ ╨┐╨╛╨╗╨╡
+      http: 400
+      code: VALIDATION_ERROR
+      retry: false
+      userBehaviour: ╨Ш╤Б╨┐╤А╨░╨▓╨╕╤В╤М ╨╖╨░╨┐╤А╨╛╤Б
+    - situation: ╨Э╨╡╤В ╤В╨╛╨║╨╡╨╜╨░ ╨╕╨╗╨╕ ╨╛╨╜ ╨╕╤Б╤В╤С╨║
+      http: 401
+      code: UNAUTHORIZED
+      retry: false
+      userBehaviour: ╨Т╨╛╨╣╤В╨╕ ╨╖╨░╨╜╨╛╨▓╨╛
+    - situation: ╨а╨╛╨╗╤М ╨╜╨╡ ╨┤╨░╤С╤В ╨┐╤А╨░╨▓
+      http: 403
+      code: FORBIDDEN
+      retry: false
+      userBehaviour: ╨Ю╨▒╤А╨░╤В╨╕╤В╤М╤Б╤П ╨▓ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╤Г
+    - situation: ╨Ч╨░╨║╨░╨╖, ╨┐╨╗╨░╤В╤С╨╢ ╨╕╨╗╨╕ ╨▓╨╛╨╖╨▓╤А╨░╤В ╨╜╨╡ ╨╜╨░╨╣╨┤╨╡╨╜
+      http: 404
+      code: NOT_FOUND
+      retry: false
+      userBehaviour: ╨Я╤А╨╛╨▓╨╡╤А╨╕╤В╤М ╤Б╤Б╤Л╨╗╨║╤Г ╨╕╨╗╨╕ ╨╜╨╛╨╝╨╡╤А ╨╖╨░╨║╨░╨╖╨░
+    - situation: ╨Ь╨╡╤Б╤В ╨▓ ╤Б╨╗╨╛╤В╨╡ ╨╝╨╡╨╜╤М╤И╨╡, ╤З╨╡╨╝ ╨┐╤А╨╛╤Б╨╕╤В ╨╖╨░╨║╨░╨╖
+      http: 409
+      code: SLOT_CAPACITY_EXCEEDED
+      retry: false
+      userBehaviour: ╨г╨╝╨╡╨╜╤М╤И╨╕╤В╤М ╨║╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛ ╨▒╨╕╨╗╨╡╤В╨╛╨▓ ╨╕╨╗╨╕ ╨▓╤Л╨▒╤А╨░╤В╤М ╨┤╤А╤Г╨│╨╛╨╣ ╤Б╨╗╨╛╤В
+    - situation: ╨Ч╨░╨║╨░╨╖ ╤Г╨╢╨╡ ╨╛╨┐╨╗╨░╤З╨╡╨╜, ╨╛╤В╨╝╨╡╨╜╤С╨╜ ╨╕╨╗╨╕ ╤А╨╡╨╖╨╡╤А╨▓ ╨╕╤Б╤В╤С╨║
+      http: 409
+      code: ORDER_NOT_PAYABLE
+      retry: false
+      userBehaviour: ╨б╨╛╨╖╨┤╨░╤В╤М ╨╜╨╛╨▓╤Л╨╣ ╨╖╨░╨║╨░╨╖
+    - situation: ╨Я╨╛ ╨╖╨░╨║╨░╨╖╤Г ╤Г╨╢╨╡ ╨╡╤Б╤В╤М ╨░╨║╤В╨╕╨▓╨╜╤Л╨╣ ╨┐╨╗╨░╤В╤С╨╢
+      http: 409
+      code: PAYMENT_IN_PROGRESS
+      retry: true
+      userBehaviour: ╨Я╤А╨╛╨┤╨╛╨╗╨╢╨╕╤В╤М ╨╛╨┐╨╗╨░╤В╤Г ╨┐╨╛ ╨▓╤Л╨┤╨░╨╜╨╜╨╛╨╣ ╤Б╤Б╤Л╨╗╨║╨╡
+    - situation: ╨в╨╛╤В ╨╢╨╡ Idempotency-Key ╤Б ╨┤╤А╤Г╨│╨╕╨╝ ╤В╨╡╨╗╨╛╨╝
+      http: 409
+      code: IDEMPOTENCY_KEY_REUSED
+      retry: false
+      userBehaviour: ╨Э╨╡ ╨┐╨╛╨▓╤В╨╛╤А╤П╤В╤М ╨╖╨░╨┐╤А╨╛╤Б, ╤Б╨╛╨╛╨▒╤Й╨╕╤В╤М ╨╛╨▒ ╨╛╤И╨╕╨▒╨║╨╡
+    - situation: ╨Э╨░╤А╤Г╤И╨╡╨╜╨╛ ╨┐╤А╨░╨▓╨╕╨╗╨╛ ╨▓╨╛╨╖╨▓╤А╨░╤В╨░
+      http: 409
+      code: REFUND_NOT_ALLOWED
+      retry: false
+      userBehaviour: ╨Я╨╛╨║╨░╨╖╨░╤В╤М ╨┐╤А╨╕╤З╨╕╨╜╤Г ╨╕ ╤Б╤А╨╛╨║ ╨▓╨╛╨╖╨▓╤А╨░╤В╨░
+    - situation: ╨и╨╗╤О╨╖ ╨╛╤В╨║╨╗╨╛╨╜╨╕╨╗ ╨┐╨╗╨░╤В╤С╨╢
+      http: 422
+      code: PAYMENT_DECLINED
+      retry: false
+      userBehaviour: ╨Я╤А╨╡╨┤╨╗╨╛╨╢╨╕╤В╤М ╨┤╤А╤Г╨│╤Г╤О ╨║╨░╤А╤В╤Г ╨╕╨╗╨╕ ╤Б╨┐╨╛╤Б╨╛╨▒ ╨╛╨┐╨╗╨░╤В╤Л
+    - situation: ╨Я╤А╨╡╨▓╤Л╤И╨╡╨╜ ╨╗╨╕╨╝╨╕╤В ╨╖╨░╨┐╤А╨╛╤Б╨╛╨▓
+      http: 429
+      code: RATE_LIMITED
+      retry: true
+      userBehaviour: ╨Я╨╛╨▓╤В╨╛╤А╨╕╤В╤М ╨┐╨╛╤Б╨╗╨╡ Retry-After
+    - situation: ╨и╨╗╤О╨╖ ╨╜╨╡╨┤╨╛╤Б╤В╤Г╨┐╨╡╨╜
+      http: 503
+      code: PROVIDER_UNAVAILABLE
+      retry: true
+      userBehaviour: ╨Я╨╛╨┐╤А╨╛╨▒╨╛╨▓╨░╤В╤М ╨┐╨╛╨╖╨╢╨╡, ╤А╨╡╨╖╨╡╤А╨▓ ╤Б╨╛╤Е╤А╨░╨╜╤П╨╡╤В╤Б╤П
+    - situation: ╨и╨╗╤О╨╖ ╨╜╨╡ ╨╛╤В╨▓╨╡╤В╨╕╨╗ ╨╖╨░ 10 ╤Б╨╡╨║╤Г╨╜╨┤
+      http: 504
+      code: PAYMENT_TIMEOUT
+      retry: true
+      userBehaviour: ╨Ф╨╛╨╢╨┤╨░╤В╤М╤Б╤П ╤А╨╡╨╖╤Г╨╗╤М╤В╨░╤В╨░, ╨╜╨╡ ╨╛╨┐╨╗╨░╤З╨╕╨▓╨░╤В╤М ╨┐╨╛╨▓╤В╨╛╤А╨╜╨╛
+    - situation: ╨Т╨╜╤Г╤В╤А╨╡╨╜╨╜╤П╤П ╨╛╤И╨╕╨▒╨║╨░
+      http: 500
+      code: INTERNAL_ERROR
+      retry: true
+      userBehaviour: ╨б╨╛╨╛╨▒╤Й╨╕╤В╤М ╨╜╨╛╨╝╨╡╤А ╨╛╨▒╤А╨░╤Й╨╡╨╜╨╕╤П ╨╕╨╖ traceId
+
+servers:
+  - url: https://api.zooticket.example/api/v1
+    description: Production
+  - url: https://sandbox.zooticket.example/api/v1
+    description: Sandbox ╨╕ ╤В╨╡╤Б╤В╨╛╨▓╤Л╨╡ ╨║╨░╤А╤В╤Л ╤И╨╗╤О╨╖╨░
+
+tags:
+  - name: Orders
+    description: ╨Ч╨░╨║╨░╨╖╤Л, ╤А╨╡╨╖╨╡╤А╨▓ ╤С╨╝╨║╨╛╤Б╤В╨╕ ╨╕ ╨╕╤Б╤В╨╛╤А╨╕╤П ╨┐╨╛╨║╤Г╨┐╨╛╨║
+  - name: Payments
+    description: ╨Я╨╗╨░╤В╨╡╨╢╨╕ ╨┐╨╛ ╨╖╨░╨║╨░╨╖╤Г ╨╕ Apple Pay
+  - name: Refunds
+    description: ╨Ч╨░╤П╨▓╨║╨╕ ╨╜╨░ ╨▓╨╛╨╖╨▓╤А╨░╤В ╨╕ ╤А╨╡╤И╨╡╨╜╨╕╤П ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨╕
+  - name: Webhooks
+    description: ╨Т╤Е╨╛╨┤╤П╤Й╨╕╨╡ ╤Б╨╛╨▒╤Л╤В╨╕╤П ╨┐╨╗╨░╤В╤С╨╢╨╜╨╛╨│╨╛ ╤И╨╗╤О╨╖╨░
+
+security:
+  - bearerAuth: []
+
+paths:
+
+  /orders:
+    post:
+      tags: [Orders]
+      operationId: createOrder
+      summary: ╨б╨╛╨╖╨┤╨░╤В╤М ╨╖╨░╨║╨░╨╖ ╨╕ ╨╖╨░╤А╨╡╨╖╨╡╤А╨▓╨╕╤А╨╛╨▓╨░╤В╤М ╨╝╨╡╤Б╤В╨░
+      description: |
+        ╨Я╤А╨╛╨▓╨╡╤А╤П╨╡╤В ╨╛╤Б╤В╨░╤В╨╛╨║ ╨╝╨╡╤Б╤В ╨▓ ╤Б╨╗╨╛╤В╨╡ ╨╕ ╨░╤В╨╛╨╝╨░╤А╨╜╨╛ ╤Г╨▓╨╡╨╗╨╕╤З╨╕╨▓╨░╨╡╤В `booked`.
+        ╨а╨╡╨╖╨╡╤А╨▓ ╨╢╨╕╨▓╤С╤В 15 ╨╝╨╕╨╜╤Г╤В (`reservationExpiresAt`), ╨┐╨╛╤Б╨╗╨╡ ╤З╨╡╨│╨╛ ╨╖╨░╨║╨░╨╖
+        ╨┐╨╡╤А╨╡╤Е╨╛╨┤╨╕╤В ╨▓ `expired`.
+
+        ╨б╤Г╨╝╨╝╨░ ╤Б╤З╨╕╤В╨░╨╡╤В╤Б╤П ╨╜╨░ ╤Б╨╡╤А╨▓╨╡╤А╨╡ ╨┐╨╛ ╤Ж╨╡╨╜╨░╨╝ ╤В╨╕╨┐╨╛╨▓ ╨▒╨╕╨╗╨╡╤В╨╛╨▓: ╨║╨╗╨╕╨╡╨╜╤В ╨┐╨╡╤А╨╡╨┤╨░╤С╤В
+        ╤В╨╛╨╗╤М╨║╨╛ ╤Б╨╛╤Б╤В╨░╨▓ ╨╖╨░╨║╨░╨╖╨░. ╨Ф╨╗╤П ╨│╨╛╤Б╤В╤П ╨▓ ╨╛╤В╨▓╨╡╤В╨╡ ╨┐╤А╨╕╤Е╨╛╨┤╨╕╤В `orderToken`,
+        ╨║╨╛╤В╨╛╤А╤Л╨╝ ╨┐╨╛╨┤╨┐╨╕╤Б╤Л╨▓╨░╤О╤В╤Б╤П ╨┤╨░╨╗╤М╨╜╨╡╨╣╤И╨╕╨╡ ╨▓╤Л╨╖╨╛╨▓╤Л ╨┐╨╗╨░╤В╨╡╨╢╨░ ╨╕ ╨▓╨╛╨╖╨▓╤А╨░╤В╨░.
+      security:
+        - bearerAuth: []
+        - {}
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+            examples:
+              family:
+                summary: ╨Ф╨▓╨░ ╨▓╨╖╤А╨╛╤Б╨╗╤Л╤Е ╨╕ ╨╛╨┤╨╕╨╜ ╨┤╨╡╤В╤Б╨║╨╕╨╣ ╨▒╨╕╨╗╨╡╤В
+                value:
+                  slotId: 1187
+                  email: visitor@example.com
+                  items:
+                    - ticketTypeId: 1
+                      quantity: 2
+                    - ticketTypeId: 2
+                      quantity: 1
+      responses:
+        '201':
+          description: ╨Ч╨░╨║╨░╨╖ ╤Б╨╛╨╖╨┤╨░╨╜, ╨╝╨╡╤Б╤В╨░ ╨╖╨░╤А╨╡╨╖╨╡╤А╨▓╨╕╤А╨╛╨▓╨░╨╜╤Л
+          headers:
+            Location:
+              description: ╨б╤Б╤Л╨╗╨║╨░ ╨╜╨░ ╤Б╨╛╨╖╨┤╨░╨╜╨╜╤Л╨╣ ╨╖╨░╨║╨░╨╖
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateOrderResponse'
+              examples:
+                created:
+                  summary: ╨У╨╛╤Б╤В╨╡╨▓╨╛╨╣ ╨╖╨░╨║╨░╨╖
+                  value:
+                    id: 88301
+                    publicId: ZT-004512
+                    status: pending
+                    totalAmount:
+                      value: 1500.00
+                      currency: RUB
+                    reservationExpiresAt: '2026-11-15T10:05:00+03:00'
+                    createdAt: '2026-11-15T09:40:00+03:00'
+                    paymentUrl: https://pay.provider.example/checkout/9f21c
+                    orderToken: 9c1f0d3e-8f4a-4b3c-9d21-6f0a1b2c3d4e
+                    slot:
+                      id: 1187
+                      startAt: '2026-11-15T12:00:00+03:00'
+                      endAt: '2026-11-15T14:00:00+03:00'
+                    items:
+                      - id: 1
+                        ticketTypeId: 1
+                        ticketTypeName: ╨Т╨╖╤А╨╛╤Б╨╗╤Л╨╣
+                        quantity: 2
+                        unitPrice:
+                          value: 600.00
+                          currency: RUB
+                        amount:
+                          value: 1200.00
+                          currency: RUB
+                      - id: 2
+                        ticketTypeId: 2
+                        ticketTypeName: ╨Ф╨╡╤В╤Б╨║╨╕╨╣
+                        quantity: 1
+                        unitPrice:
+                          value: 300.00
+                          currency: RUB
+                        amount:
+                          value: 300.00
+                          currency: RUB
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          description: SLOT_CAPACITY_EXCEEDED тАФ ╨╝╨╡╤Б╤В ╨╝╨╡╨╜╤М╤И╨╡, ╤З╨╡╨╝ ╨┐╤А╨╛╤Б╨╕╤В ╨╖╨░╨║╨░╨╖
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                capacity:
+                  value:
+                    type: https://api.zooticket.example/problems/slot-capacity
+                    title: ╨Э╨╡╨┤╨╛╤Б╤В╨░╤В╨╛╤З╨╜╨╛ ╨╝╨╡╤Б╤В ╨▓ ╤Б╨╗╨╛╤В╨╡
+                    status: 409
+                    code: SLOT_CAPACITY_EXCEEDED
+                    detail: ╨б╨▓╨╛╨▒╨╛╨┤╨╜╨╛ 47 ╨╝╨╡╤Б╤В, ╨╖╨░╨┐╤А╨╛╤И╨╡╨╜╨╛ 60
+                    details:
+                      remaining: 47
+                      requested: 60
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+    get:
+      tags: [Orders]
+      operationId: listOrders
+      summary: ╨Ш╤Б╤В╨╛╤А╨╕╤П ╨╖╨░╨║╨░╨╖╨╛╨▓ ╤В╨╡╨║╤Г╤Й╨╡╨│╨╛ ╨┐╨╛╤Б╨╡╤В╨╕╤В╨╡╨╗╤П
+      description: ╨Я╨╛╨┤╨┤╨╡╤А╨╢╨╕╨▓╨░╨╡╤В FR-05 тАФ ╨╕╤Б╤В╨╛╤А╨╕╤П ╨┐╨╛╨║╤Г╨┐╨╛╨║ ╨▓ ╨╗╨╕╤З╨╜╨╛╨╝ ╨║╨░╨▒╨╕╨╜╨╡╤В╨╡.
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/OrderStatus'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: ╨Ч╨░╨║╨░╨╖╤Л ╨┐╨╛╤Б╨╡╤В╨╕╤В╨╡╨╗╤П ╨╛╤В ╨╜╨╛╨▓╤Л╤Е ╨║ ╤Б╤В╨░╤А╤Л╨╝
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /orders/{orderId}:
+    get:
+      tags: [Orders]
+      operationId: getOrder
+      summary: ╨Ф╨╡╤В╨░╨╗╨╕ ╨╖╨░╨║╨░╨╖╨░
+      description: |
+        ╨Т╨╛╨╖╨▓╤А╨░╤Й╨░╨╡╤В ╨╖╨░╨║╨░╨╖ ╨▓╨╗╨░╨┤╨╡╨╗╤М╤Ж╤Г, ╤Б╨╛╤В╤А╤Г╨┤╨╜╨╕╨║╤Г ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨╕ ╨╕╨╗╨╕ ╨░╨┤╨╝╨╕╨╜╨╕╤Б╤В╤А╨░╤В╨╛╤А╤Г.
+        ╨У╨╛╤Б╤В╤М ╨╛╨▒╤А╨░╤Й╨░╨╡╤В╤Б╤П ╤Б `X-Order-Token` ╨╕ ╨┐╨╛╨╗╤Г╤З╨░╨╡╤В ╤В╨╛╨╗╤М╨║╨╛ ╤Б╨▓╨╛╨╣ ╨╖╨░╨║╨░╨╖.
+      security:
+        - bearerAuth: []
+        - orderToken: []
+      parameters:
+        - $ref: '#/components/parameters/OrderIdPath'
+      responses:
+        '200':
+          description: ╨Ч╨░╨║╨░╨╖
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+              examples:
+                paid:
+                  value:
+                    id: 88301
+                    publicId: ZT-004512
+                    status: paid
+                    totalAmount:
+                      value: 1500.00
+                      currency: RUB
+                    reservationExpiresAt: '2026-11-15T10:05:00+03:00'
+                    createdAt: '2026-11-15T09:40:00+03:00'
+                    paidAt: '2026-11-15T09:41:12+03:00'
+                    paymentUrl: null
+                    slot:
+                      id: 1187
+                      startAt: '2026-11-15T12:00:00+03:00'
+                      endAt: '2026-11-15T14:00:00+03:00'
+                    items:
+                      - id: 1
+                        ticketTypeId: 1
+                        ticketTypeName: ╨Т╨╖╤А╨╛╤Б╨╗╤Л╨╣
+                        quantity: 2
+                        unitPrice:
+                          value: 600.00
+                          currency: RUB
+                        amount:
+                          value: 1200.00
+                          currency: RUB
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /orders/{orderId}/cancel:
+    post:
+      tags: [Orders]
+      operationId: cancelOrder
+      summary: ╨Ю╤В╨╝╨╡╨╜╨╕╤В╤М ╨╜╨╡╨╛╨┐╨╗╨░╤З╨╡╨╜╨╜╤Л╨╣ ╨╖╨░╨║╨░╨╖
+      description: |
+        ╨Ю╤В╨╝╨╡╨╜╤П╨╡╤В ╨╖╨░╨║╨░╨╖ ╨▓ ╤Б╤В╨░╤В╤Г╤Б╨╡ `pending` ╨╕ ╨╛╤Б╨▓╨╛╨▒╨╛╨╢╨┤╨░╨╡╤В ╤А╨╡╨╖╨╡╤А╨▓.
+        ╨Ю╨┐╨╗╨░╤З╨╡╨╜╨╜╤Л╨╣ ╨╖╨░╨║╨░╨╖ ╨╛╤В╨╝╨╡╨╜╤П╨╡╤В╤Б╤П ╤В╨╛╨╗╤М╨║╨╛ ╤З╨╡╤А╨╡╨╖ ╨╖╨░╤П╨▓╨║╤Г ╨╜╨░ ╨▓╨╛╨╖╨▓╤А╨░╤В.
+      security:
+        - bearerAuth: []
+        - orderToken: []
+      parameters:
+        - $ref: '#/components/parameters/OrderIdPath'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      responses:
+        '200':
+          description: ╨Ч╨░╨║╨░╨╖ ╨╛╤В╨╝╨╡╨╜╤С╨╜
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: ORDER_NOT_PAYABLE тАФ ╨╖╨░╨║╨░╨╖ ╤Г╨╢╨╡ ╨╛╨┐╨╗╨░╤З╨╡╨╜ ╨╕╨╗╨╕ ╨╕╤Б╤В╤С╨║
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+
+  /payments:
+    post:
+      tags: [Payments]
+      operationId: createPayment
+      summary: ╨б╨╛╨╖╨┤╨░╤В╤М ╨┐╨╗╨░╤В╤С╨╢ ╨┐╨╛ ╨╖╨░╨║╨░╨╖╤Г
+      description: |
+        ╨б╤Г╨╝╨╝╨░, ╨▓╨░╨╗╤О╤В╨░ ╨╕ ╤Б╨╛╤Б╤В╨░╨▓ ╨╖╨░╨║╨░╨╖╨░ ╨▒╨╡╤А╤Г╤В╤Б╤П ╨╕╨╖ ╨╖╨░╨║╨░╨╖╨░: ╨║╨╗╨╕╨╡╨╜╤В ╨╜╨╡ ╨┐╨╡╤А╨╡╨┤╨░╤С╤В
+        ╤Б╤Г╨╝╨╝╤Г. ╨Ю╨┤╨╕╨╜ ╨╖╨░╨║╨░╨╖ тАФ ╨╛╨┤╨╕╨╜ ╨░╨║╤В╨╕╨▓╨╜╤Л╨╣ ╨┐╨╗╨░╤В╤С╨╢; ╨┐╨╛╨▓╤В╨╛╤А ╤Б ╤В╨╡╨╝ ╨╢╨╡
+        `Idempotency-Key` ╨▓╨╛╨╖╨▓╤А╨░╤Й╨░╨╡╤В ╤А╨░╨╜╨╡╨╡ ╤Б╨╛╨╖╨┤╨░╨╜╨╜╤Л╨╣ ╨┐╨╗╨░╤В╤С╨╢.
+
+        ╨Я╨╗╨░╤В╤С╨╢ ╤Б╨╛╨╖╨┤╨░╤С╤В╤Б╤П ╨╜╨░ ╤Б╤В╨╛╤А╨╛╨╜╨╡ ╤И╨╗╤О╨╖╨░, ╨║╨╗╨╕╨╡╨╜╤В ╨┐╨╛╨╗╤Г╤З╨░╨╡╤В `paymentUrl`
+        hosted-╤Б╤В╤А╨░╨╜╨╕╤Ж╤Л. ╨а╨╡╨┤╨╕╤А╨╡╨║╤В ╤Б╨░╨╝ ╨┐╨╛ ╤Б╨╡╨▒╨╡ ╨╖╨░╨║╨░╨╖ ╨╜╨╡ ╨╛╨┐╨╗╨░╤З╨╕╨▓╨░╨╡╤В: ╤Б╤В╨░╤В╤Г╤Б
+        ╨╝╨╡╨╜╤П╨╡╤В╤Б╤П ╤В╨╛╨╗╤М╨║╨╛ ╨┐╨╛ webhook ╨╕╨╗╨╕ ╨┐╨╛ ╤Б╨╕╨╜╤Е╤А╨╛╨╜╨╜╨╛╨╝╤Г ╨╛╤В╨▓╨╡╤В╤Г `succeeded`.
+      security:
+        - bearerAuth: []
+        - orderToken: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePaymentRequest'
+            examples:
+              card:
+                summary: ╨Ю╨┐╨╗╨░╤В╨░ ╨║╨░╤А╤В╨╛╨╣
+                value:
+                  orderId: 88301
+                  method: card
+                  returnUrl: https://zooticket.example/checkout/return?order=ZT-004512
+                  locale: ru-RU
+                  receipt:
+                    email: visitor@example.com
+              applePay:
+                summary: ╨Ю╨┐╨╗╨░╤В╨░ Apple Pay
+                value:
+                  orderId: 88301
+                  method: apple_pay
+                  returnUrl: https://zooticket.example/checkout/return?order=ZT-004512
+      responses:
+        '201':
+          description: ╨Я╨╗╨░╤В╤С╨╢ ╤Б╨╛╨╖╨┤╨░╨╜, ╨┐╨╛╨╗╤Г╤З╨╡╨╜╨░ ╤Б╤Б╤Л╨╗╨║╨░ ╨╜╨░ ╨╛╨┐╨╗╨░╤В╤Г
+          headers:
+            Location:
+              description: ╨б╤Б╤Л╨╗╨║╨░ ╨╜╨░ ╤Б╨╛╨╖╨┤╨░╨╜╨╜╤Л╨╣ ╨┐╨╗╨░╤В╤С╨╢
+              schema:
+                type: string
+                format: uri
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+              examples:
+                created:
+                  value:
+                    id: 51207
+                    providerPaymentId: pay_9f21c
+                    orderId: 88301
+                    orderPublicId: ZT-004512
+                    orderStatus: pending
+                    status: created
+                    method: card
+                    amount:
+                      value: 1500.00
+                      currency: RUB
+                    paymentUrl: https://pay.provider.example/checkout/9f21c
+                    expiresAt: '2026-11-15T10:05:00+03:00'
+                    nextPollAfter: '2026-11-15T09:41:05+03:00'
+                    createdAt: '2026-11-15T09:40:12+03:00'
+        '200':
+          description: ╨Р╨║╤В╨╕╨▓╨╜╤Л╨╣ ╨┐╨╗╨░╤В╤С╨╢ ╨┐╨╛ ╨╖╨░╨║╨░╨╖╤Г ╤Г╨╢╨╡ ╤Б╤Г╤Й╨╡╤Б╤В╨▓╤Г╨╡╤В, ╨▓╨╛╨╖╨▓╤А╨░╤Й╨░╨╡╤В╤Б╤П ╨╛╨╜ ╨╢╨╡
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: ORDER_NOT_PAYABLE, PAYMENT_IN_PROGRESS ╨╕╨╗╨╕ IDEMPOTENCY_KEY_REUSED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                paymentInProgress:
+                  value:
+                    type: https://api.zooticket.example/problems/payment-in-progress
+                    title: ╨Я╨╛ ╨╖╨░╨║╨░╨╖╤Г ╤Г╨╢╨╡ ╨╡╤Б╤В╤М ╨░╨║╤В╨╕╨▓╨╜╤Л╨╣ ╨┐╨╗╨░╤В╤С╨╢
+                    status: 409
+                    code: PAYMENT_IN_PROGRESS
+                    detail: ╨Ч╨░╨▓╨╡╤А╤И╨╕╤В╨╡ ╨╛╨┐╨╗╨░╤В╤Г ╨╕╨╗╨╕ ╨┤╨╛╨╢╨┤╨╕╤В╨╡╤Б╤М ╨╕╤Б╤В╨╡╤З╨╡╨╜╨╕╤П ╤А╨╡╨╖╨╡╤А╨▓╨░
+                    details:
+                      activePaymentId: 51207
+                      retryAfter: 30
+                orderNotPayable:
+                  value:
+                    type: https://api.zooticket.example/problems/order-not-payable
+                    title: ╨Ч╨░╨║╨░╨╖ ╨╜╨╡╨╗╤М╨╖╤П ╨╛╨┐╨╗╨░╤В╨╕╤В╤М
+                    status: 409
+                    code: ORDER_NOT_PAYABLE
+                    detail: ╨а╨╡╨╖╨╡╤А╨▓ ╨╕╤Б╤В╤С╨║ 2026-11-15T10:05:00+03:00
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '503':
+          description: PROVIDER_UNAVAILABLE тАФ ╤И╨╗╤О╨╖ ╨╜╨╡╨┤╨╛╤Б╤В╤Г╨┐╨╡╨╜, ╤А╨╡╨╖╨╡╤А╨▓ ╤Б╨╛╤Е╤А╨░╨╜╤П╨╡╤В╤Б╤П
+          headers:
+            Retry-After:
+              $ref: '#/components/headers/RetryAfter'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '504':
+          description: PAYMENT_TIMEOUT тАФ ╤И╨╗╤О╨╖ ╨╜╨╡ ╨╛╤В╨▓╨╡╤В╨╕╨╗ ╨╖╨░ 10 ╤Б╨╡╨║╤Г╨╜╨┤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-provider-timeout-ms: 10000
+      x-retry-policy: 3 ╨┐╨╛╨┐╤Л╤В╨║╨╕ ╤Б ╨┐╨░╤Г╨╖╨░╨╝╨╕ 1, 4 ╨╕ 16 ╤Б ╤В╨╛╨╗╤М╨║╨╛ ╨┤╨╗╤П ╤Б╨╡╤В╨╡╨▓╤Л╤Е ╨╛╤И╨╕╨▒╨╛╨║ ╨╕ 5xx
+
+    get:
+      tags: [Payments]
+      operationId: listPayments
+      summary: ╨Т╤Б╨╡ ╨┐╨╛╨┐╤Л╤В╨║╨╕ ╨╛╨┐╨╗╨░╤В╤Л ╨┐╨╛ ╨╖╨░╨║╨░╨╖╤Г
+      description: ╨Т╨╛╨╖╨▓╤А╨░╤Й╨░╨╡╤В ╨╕╤Б╤В╨╛╤А╨╕╤О ╨┐╨╛╨┐╤Л╤В╨╛╨║, ╨▓╨║╨╗╤О╤З╨░╤П failed ╨╕ expired (FR-05).
+      security:
+        - bearerAuth: []
+        - orderToken: []
+      parameters:
+        - name: orderId
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+          example: 88301
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/PaymentStatus'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: ╨б╨┐╨╕╤Б╨╛╨║ ╨┐╨╗╨░╤В╨╡╨╢╨╡╨╣ ╨╖╨░╨║╨░╨╖╨░
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /payments/{paymentId}:
+    get:
+      tags: [Payments]
+      operationId: getPayment
+      summary: ╨б╤В╨░╤В╤Г╤Б ╨┐╨╗╨░╤В╨╡╨╢╨░
+      description: |
+        ╨Ш╤Б╨┐╨╛╨╗╤М╨╖╤Г╨╡╤В╤Б╤П ╨╜╨░ ╤Н╨║╤А╨░╨╜╨╡ ╨╛╨╢╨╕╨┤╨░╨╜╨╕╤П ╨╛╨┐╨╗╨░╤В╤Л. ╨Ъ╨╗╨╕╨╡╨╜╤В ╨╛╨┐╤А╨░╤И╨╕╨▓╨░╨╡╤В ╨╝╨╡╤В╨╛╨┤ ╨╜╨╡ ╤З╨░╤Й╨╡,
+        ╤З╨╡╨╝ ╤Г╨║╨░╨╖╨░╨╜╨╛ ╨▓ `nextPollAfter`, ╨╕ ╨╛╤Б╤В╨░╨╜╨░╨▓╨╗╨╕╨▓╨░╨╡╤В╤Б╤П ╨┐╤А╨╕ `succeeded`,
+        `failed`, `expired` ╨╕╨╗╨╕ `refunded`.
+      security:
+        - bearerAuth: []
+        - orderToken: []
+      parameters:
+        - $ref: '#/components/parameters/PaymentId'
+      responses:
+        '200':
+          description: ╨Я╨╗╨░╤В╤С╨╢
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Payment'
+              examples:
+                succeeded:
+                  value:
+                    id: 51207
+                    providerPaymentId: pay_9f21c
+                    orderId: 88301
+                    orderPublicId: ZT-004512
+                    orderStatus: paid
+                    status: succeeded
+                    method: card
+                    amount:
+                      value: 1500.00
+                      currency: RUB
+                    paymentUrl: null
+                    receipt:
+                      fiscalId: '9287441000123456'
+                      url: https://receipt.provider.example/r/9f21c
+                      issuedAt: '2026-11-15T09:41:15+03:00'
+                    expiresAt: '2026-11-15T10:05:00+03:00'
+                    createdAt: '2026-11-15T09:40:12+03:00'
+                    paidAt: '2026-11-15T09:41:12+03:00'
+                awaiting:
+                  value:
+                    id: 51207
+                    providerPaymentId: pay_9f21c
+                    orderId: 88301
+                    orderPublicId: ZT-004512
+                    orderStatus: pending
+                    status: created
+                    method: card
+                    amount:
+                      value: 1500.00
+                      currency: RUB
+                    paymentUrl: https://pay.provider.example/checkout/9f21c
+                    expiresAt: '2026-11-15T10:05:00+03:00'
+                    nextPollAfter: '2026-11-15T09:41:05+03:00'
+                    createdAt: '2026-11-15T09:40:12+03:00'
+                declined:
+                  value:
+                    id: 51207
+                    providerPaymentId: pay_9f21c
+                    orderId: 88301
+                    orderPublicId: ZT-004512
+                    orderStatus: pending
+                    status: failed
+                    method: card
+                    amount:
+                      value: 1500.00
+                      currency: RUB
+                    paymentUrl: null
+                    failureCode: PAYMENT_DECLINED
+                    expiresAt: '2026-11-15T10:05:00+03:00'
+                    createdAt: '2026-11-15T09:40:12+03:00'
+                    paidAt: null
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /payments/apple-pay/session:
+    post:
+      tags: [Payments]
+      operationId: createApplePaySession
+      summary: ╨б╨╡╤Б╤Б╨╕╤П Apple Pay (merchant validation)
+      description: |
+        ╨Э╤Г╨╢╨╡╨╜, ╨╡╤Б╨╗╨╕ merchant validation ╨▓╤Л╨┐╨╛╨╗╨╜╤П╨╡╤В ZooTicket, ╨░ ╨╜╨╡ ╤И╨╗╤О╨╖.
+        `validationUrl` ╨┤╨╛╨┐╤Г╤Б╨║╨░╨╡╤В╤Б╤П ╤В╨╛╨╗╤М╨║╨╛ ╨╕╨╖ ╨┤╨╛╨╝╨╡╨╜╨╛╨▓ Apple.
+      security:
+        - bearerAuth: []
+        - orderToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplePaySessionRequest'
+      responses:
+        '200':
+          description: Merchant session ╨╛╤В Apple Pay
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplePaySessionResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+
+  /refunds:
+    post:
+      tags: [Refunds]
+      operationId: createRefund
+      summary: ╨Ч╨░╨┐╤А╨╛╤Б╨╕╤В╤М ╨▓╨╛╨╖╨▓╤А╨░╤В ╨┐╨╛ ╨▒╨╕╨╗╨╡╤В╨░╨╝
+      description: |
+        ╨б╨╛╨╖╨┤╨░╤С╤В ╨╖╨░╤П╨▓╨║╤Г ╨╜╨░ ╨▓╨╛╨╖╨▓╤А╨░╤В. ╨Ф╨╡╨╜╤М╨│╨╕ ╨▓╨╛╨╖╨▓╤А╨░╤Й╨░╨╡╤В ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨░ ╨┐╨╛╤Б╨╗╨╡ ╨┐╤А╨╛╨▓╨╡╤А╨║╨╕
+        (FR-08): ╨╖╨░╤П╨▓╨║╨░ ╨┐╤А╨╛╨▓╨╡╤А╤П╨╡╤В╤Б╤П ╨┐╨╛ ╤Б╤В╨░╤В╤Г╤Б╤Г ╨▒╨╕╨╗╨╡╤В╨░ ╨╕ ╤Б╤А╨╛╨║╤Г тАФ ╨╜╨╡ ╨┐╨╛╨╖╨┤╨╜╨╡╨╡
+        24 ╤З╨░╤Б╨╛╨▓ ╨┤╨╛ ╨╜╨░╤З╨░╨╗╨░ ╤Б╨╗╨╛╤В╨░. ╨Ю╨┤╨╕╨╜ ╨╛╤В╨║╤А╤Л╤В╤Л╨╣ ╨▓╨╛╨╖╨▓╤А╨░╤В ╨╜╨░ ╨▒╨╕╨╗╨╡╤В.
+
+        ╨У╨╛╤Б╤В╨╡╨▓╨╛╨╣ ╨╖╨░╨║╨░╨╖ ╨┐╨╛╨┤╤В╨▓╨╡╤А╨╢╨┤╨░╨╡╤В╤Б╤П ╨║╨╛╨┤╨╛╨╝ ╨╕╨╖ ╨б╨Ь╨б; ╨▒╨╡╨╖ ╨║╨╛╨┤╨░ ╨╖╨░╤П╨▓╨║╨░ ╨╜╨╡
+        ╤Б╨╛╨╖╨┤╨░╤С╤В╤Б╤П.
+      security:
+        - bearerAuth: []
+        - orderToken: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateRefundRequest'
+            examples:
+              visitorRequest:
+                value:
+                  orderId: 88301
+                  ticketIds: [91011]
+                  reason: visitor_request
+                  comment: ╨Я╨╗╨░╨╜╤Л ╨╕╨╖╨╝╨╡╨╜╨╕╨╗╨╕╤Б╤М
+      responses:
+        '202':
+          description: ╨Ч╨░╤П╨▓╨║╨░ ╤Б╨╛╨╖╨┤╨░╨╜╨░ ╨╕ ╨┐╨╡╤А╨╡╨┤╨░╨╜╨░ ╨▓ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╤Г
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+              examples:
+                requested:
+                  value:
+                    id: 3021
+                    paymentId: 51207
+                    orderId: 88301
+                    ticketIds: [91011]
+                    amount:
+                      value: 600.00
+                      currency: RUB
+                    reason: visitor_request
+                    status: requested
+                    requestedAt: '2026-11-13T11:00:00+03:00'
+                    refundDeadline: '2026-11-14T12:00:00+03:00'
+                    comment: ╨Я╨╗╨░╨╜╤Л ╨╕╨╖╨╝╨╡╨╜╨╕╨╗╨╕╤Б╤М
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: |
+            REFUND_NOT_ALLOWED тАФ ╨┐╤А╨╕╤З╨╕╨╜╨░ ╨▓ `details.reason`:
+            ORDER_NOT_PAID, TICKET_USED, REFUND_DEADLINE_PASSED,
+            TICKET_ALREADY_REFUNDED, REFUND_AMOUNT_EXCEEDED
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+              examples:
+                deadlinePassed:
+                  value:
+                    type: https://api.zooticket.example/problems/refund-not-allowed
+                    title: ╨Т╨╛╨╖╨▓╤А╨░╤В ╨╜╨╡╨┤╨╛╤Б╤В╤Г╨┐╨╡╨╜ ╨┐╨╛ ╨┐╤А╨░╨▓╨╕╨╗╨░╨╝
+                    status: 409
+                    code: REFUND_NOT_ALLOWED
+                    detail: ╨Ф╨╛ ╨╜╨░╤З╨░╨╗╨░ ╤Б╨╗╨╛╤В╨░ ╨╛╤Б╤В╨░╨╗╨╛╤Б╤М ╨╝╨╡╨╜╤М╤И╨╡ 24 ╤З╨░╤Б╨╛╨▓
+                    details:
+                      reason: REFUND_DEADLINE_PASSED
+                      refundDeadline: '2026-11-14T12:00:00+03:00'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+    get:
+      tags: [Refunds]
+      operationId: listRefunds
+      summary: ╨Ч╨░╤П╨▓╨║╨╕ ╨╜╨░ ╨▓╨╛╨╖╨▓╤А╨░╤В ╨┐╨╛ ╨╖╨░╨║╨░╨╖╤Г
+      security:
+        - bearerAuth: []
+        - orderToken: []
+      parameters:
+        - name: orderId
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+          example: 88301
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: ╨б╨┐╨╕╤Б╨╛╨║ ╨╖╨░╤П╨▓╨╛╨║
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefundList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /refunds/{refundId}:
+    get:
+      tags: [Refunds]
+      operationId: getRefund
+      summary: ╨б╤В╨░╤В╤Г╤Б ╨╖╨░╤П╨▓╨║╨╕ ╨╜╨░ ╨▓╨╛╨╖╨▓╤А╨░╤В
+      description: |
+        ╨Ч╨░╤П╨▓╨║╨░ ╨▓ `processing` ╨╛╨╖╨╜╨░╤З╨░╨╡╤В, ╤З╤В╨╛ ╨▓╨╛╨╖╨▓╤А╨░╤В ╨╛╤В╨┐╤А╨░╨▓╨╗╨╡╨╜ ╤И╨╗╤О╨╖╤Г ╨╕ ╨╢╨┤╤С╤В
+        ╤Б╨╛╨▒╤Л╤В╨╕╤П `refund.completed` ╨╕╨╗╨╕ `refund.failed`.
+      security:
+        - bearerAuth: []
+        - orderToken: []
+      parameters:
+        - $ref: '#/components/parameters/RefundId'
+      responses:
+        '200':
+          description: ╨Ч╨░╤П╨▓╨║╨░ ╨╜╨░ ╨▓╨╛╨╖╨▓╤А╨░╤В
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+              examples:
+                succeeded:
+                  value:
+                    id: 3021
+                    paymentId: 51207
+                    orderId: 88301
+                    ticketIds: [91011]
+                    amount:
+                      value: 600.00
+                      currency: RUB
+                    reason: visitor_request
+                    status: succeeded
+                    requestedAt: '2026-11-13T11:00:00+03:00'
+                    decidedAt: '2026-11-13T12:10:00+03:00'
+                    refundDeadline: '2026-11-14T12:00:00+03:00'
+                    providerRefundId: rf_44b1
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /admin/refunds/{refundId}/approve:
+    post:
+      tags: [Refunds]
+      operationId: approveRefund
+      summary: ╨Ю╨┤╨╛╨▒╤А╨╕╤В╤М ╨▓╨╛╨╖╨▓╤А╨░╤В ╨╕ ╨╖╨░╨┐╤Г╤Б╤В╨╕╤В╤М ╨▓╨╛╨╖╨▓╤А╨░╤В ╤Б╤А╨╡╨┤╤Б╤В╨▓
+      description: |
+        ╨Ф╨╛╤Б╤В╤Г╨┐╨╜╨╛ ╤А╨╛╨╗╤П╨╝ support ╨╕ admin. ╨Я╨╡╤А╨╡╨▓╨╛╨┤╨╕╤В ╨╖╨░╤П╨▓╨║╤Г ╨▓ `processing` ╨╕
+        ╨▓╤Л╨╖╤Л╨▓╨░╨╡╤В ╨▓╨╛╨╖╨▓╤А╨░╤В ╨▓ ╤И╨╗╤О╨╖╨╡. ╨Я╨╛╨▓╤В╨╛╤А╨╜╤Л╨╣ ╨▓╤Л╨╖╨╛╨▓ ╨┤╨╗╤П ╨╖╨░╤П╨▓╨║╨╕ ╨▓ `processing`
+        ╨▓╨╛╨╖╨▓╤А╨░╤Й╨░╨╡╤В 200 ╨▒╨╡╨╖ ╨▓╤В╨╛╤А╨╛╨│╨╛ ╨▓╤Л╨╖╨╛╨▓╨░ ╤И╨╗╤О╨╖╨░.
+      parameters:
+        - $ref: '#/components/parameters/RefundId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundDecisionRequest'
+      responses:
+        '202':
+          description: ╨Т╨╛╨╖╨▓╤А╨░╤В ╨╖╨░╨┐╤Г╤Й╨╡╨╜, ╤Д╨╕╨╜╨░╨╗╤М╨╜╤Л╨╣ ╤Б╤В╨░╤В╤Г╤Б ╨┐╤А╨╕╨┤╤С╤В ╨┐╨╛ webhook
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+        '200':
+          description: ╨Т╨╛╨╖╨▓╤А╨░╤В ╤Г╨╢╨╡ ╨╖╨░╨┐╤Г╤Й╨╡╨╜ ╤А╨░╨╜╨╡╨╡, ╨┐╨╛╨▓╤В╨╛╤А╨╜╤Л╨╣ ╨▓╤Л╨╖╨╛╨▓ ╤И╨╗╤О╨╖╨░ ╨╜╨╡ ╨▓╤Л╨┐╨╛╨╗╨╜╤П╨╡╤В╤Б╤П
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: ╨Ч╨░╤П╨▓╨║╨░ ╤Г╨╢╨╡ ╨╛╤В╨║╨╗╨╛╨╜╨╡╨╜╨░ ╨╕╨╗╨╕ ╨╖╨░╨▓╨╡╤А╤И╨╡╨╜╨░
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+      x-provider-timeout-ms: 30000
+
+  /admin/refunds/{refundId}/reject:
+    post:
+      tags: [Refunds]
+      operationId: rejectRefund
+      summary: ╨Ю╤В╨║╨╗╨╛╨╜╨╕╤В╤М ╨▓╨╛╨╖╨▓╤А╨░╤В ╤Б ╨┐╤А╨╕╤З╨╕╨╜╨╛╨╣
+      description: ╨Ф╨╛╤Б╤В╤Г╨┐╨╜╨╛ ╤А╨╛╨╗╤П╨╝ support ╨╕ admin. ╨С╨╕╨╗╨╡╤В╤Л ╨╛╤Б╤В╨░╤О╤В╤Б╤П ╨┤╨╡╨╣╤Б╤В╨▓╨╕╤В╨╡╨╗╤М╨╜╤Л╨╝╨╕.
+      parameters:
+        - $ref: '#/components/parameters/RefundId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundRejectRequest'
+      responses:
+        '200':
+          description: ╨Ч╨░╤П╨▓╨║╨░ ╨╛╤В╨║╨╗╨╛╨╜╨╡╨╜╨░
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Refund'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: ╨Ч╨░╤П╨▓╨║╨░ ╤Г╨╢╨╡ ╨╛╨┤╨╛╨▒╤А╨╡╨╜╨░ ╨╕ ╨╜╨░╤Е╨╛╨┤╨╕╤В╤Б╤П ╨▓ ╨╛╨▒╤А╨░╨▒╨╛╤В╨║╨╡
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+
+  /webhooks/payments:
+    post:
+      tags: [Webhooks]
+      operationId: receivePaymentWebhook
+      summary: ╨б╨╛╨▒╤Л╤В╨╕╨╡ ╨┐╨╗╨░╤В╤С╨╢╨╜╨╛╨│╨╛ ╤И╨╗╤О╨╖╨░
+      description: |
+        ╨Р╤Г╤В╨╡╨╜╤В╨╕╤Д╨╕╨║╨░╤Ж╨╕╤П тАФ HMAC-╨┐╨╛╨┤╨┐╨╕╤Б╤М ╨▓ ╨╖╨░╨│╨╛╨╗╨╛╨▓╨║╨╡ `X-Provider-Signature`
+        (`t=<unixtime>,v1=<hex>`) ╨┐╨╛ ╤Б╤В╤А╨╛╨║╨╡ `<t>.<╤Б╤Л╤А╨╛╨╡ ╤В╨╡╨╗╨╛>`.
+
+        ╨Я╨╛╤А╤П╨┤╨╛╨║ ╨╛╨▒╤А╨░╨▒╨╛╤В╨║╨╕: ╨┐╤А╨╛╨▓╨╡╤А╨╕╤В╤М ╨┐╨╛╨┤╨┐╨╕╤Б╤М, ╨╛╤В╨▓╨╡╤В╨╕╤В╤М 200 ╨╜╨╡ ╨┐╨╛╨╖╨╢╨╡ 2 ╤Б╨╡╨║╤Г╨╜╨┤,
+        ╨┤╨╡╨┤╤Г╨┐╨╗╨╕╤Ж╨╕╤А╨╛╨▓╨░╤В╤М ╨┐╨╛ `eventId`, ╤Б╨▓╨╡╤А╨╕╤В╤М ╤Б╤Г╨╝╨╝╤Г ╤Б ╨╖╨░╨║╨░╨╖╨╛╨╝, ╨┐╤А╨╕╨╝╨╡╨╜╨╕╤В╤М ╤Б╤В╨░╤В╤Г╤Б.
+        ╨б╨╛╨▒╤Л╤В╨╕╨╡ ╤Б ╨▒╨╛╨╗╨╡╨╡ ╤Б╤В╨░╤А╤Л╨╝ `occurredAt` ╨╜╨╡ ╨┐╨╡╤А╨╡╨╖╨░╨┐╨╕╤Б╤Л╨▓╨░╨╡╤В ╨░╨║╤В╤Г╨░╨╗╤М╨╜╤Л╨╣ ╤Б╤В╨░╤В╤Г╤Б.
+        ╨Э╨╡╨╕╨╖╨▓╨╡╤Б╤В╨╜╤Л╨╣ ╨┐╨╗╨░╤В╤С╨╢ ╨┐╨╛╨╝╨╡╤Й╨░╨╡╤В╤Б╤П ╨▓ ╨║╨░╤А╨░╨╜╤В╨╕╨╜ ╨╕ ╨┐╨╛╨╗╤Г╤З╨░╨╡╤В 202.
+      security: []
+      parameters:
+        - name: X-Provider-Signature
+          in: header
+          required: true
+          description: HMAC-SHA256 ╨┐╨╛╨┤╨┐╨╕╤Б╤М ╤В╨╡╨╗╨░ ╨╖╨░╨┐╤А╨╛╤Б╨░, ╨┤╨▓╨░ ╨░╨║╤В╨╕╨▓╨╜╤Л╤Е ╤Б╨╡╨║╤А╨╡╤В╨░ ╨┐╤А╨╕ ╤А╨╛╤В╨░╤Ж╨╕╨╕
+          schema:
+            type: string
+          example: t=1763197272,v1=5f2c8a1d
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProviderEvent'
+            examples:
+              paymentSucceeded:
+                value:
+                  eventId: evt_7731a0
+                  event: payment.succeeded
+                  paymentId: pay_9f21c
+                  orderId: ZT-004512
+                  amount:
+                    value: 1500.00
+                    currency: RUB
+                  method: card
+                  occurredAt: '2026-11-15T09:41:12Z'
+                  receipt:
+                    fiscalId: '9287441000123456'
+                    url: https://receipt.provider.example/r/9f21c
+              refundCompleted:
+                value:
+                  eventId: evt_7731b4
+                  event: refund.completed
+                  paymentId: pay_9f21c
+                  refundId: rf_44b1
+                  orderId: ZT-004512
+                  amount:
+                    value: 600.00
+                    currency: RUB
+                  occurredAt: '2026-11-13T12:10:00Z'
+      responses:
+        '200':
+          description: ╨б╨╛╨▒╤Л╤В╨╕╨╡ ╨┐╤А╨╕╨╜╤П╤В╨╛ ╨╕╨╗╨╕ ╨╛╤Б╨╛╨╖╨╜╨░╨╜╨╜╨╛ ╨┐╤А╨╛╨╕╨│╨╜╨╛╤А╨╕╤А╨╛╨▓╨░╨╜╨╛ ╨║╨░╨║ ╨┤╤Г╨▒╨╗╨╕╨║╨░╤В
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WebhookAck'
+              examples:
+                accepted:
+                  value:
+                    status: accepted
+                duplicate:
+                  value:
+                    status: duplicate
+        '202':
+          description: ╨Э╨╡╨╕╨╖╨▓╨╡╤Б╤В╨╜╤Л╨╣ ╨┐╨╗╨░╤В╤С╨╢, ╤Б╨╛╨▒╤Л╤В╨╕╨╡ ╨┐╨╛╨╝╨╡╤Й╨╡╨╜╨╛ ╨▓ ╨║╨░╤А╨░╨╜╤В╨╕╨╜ ╨┤╨╗╤П ╤А╨░╨╖╨▒╨╛╤А╨░
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          description: ╨Э╨╡╨▓╨╡╤А╨╜╨░╤П ╨┐╨╛╨┤╨┐╨╕╤Б╤М; ╤В╨╡╨╗╨╛ ╨╜╨╡ ╤А╨░╨╖╨▒╨╕╤А╨░╨╡╤В╤Б╤П, ╨╕╨╜╤Ж╨╕╨┤╨╡╨╜╤В ╤А╨╡╨│╨╕╤Б╤В╤А╨╕╤А╤Г╨╡╤В╤Б╤П ╨▓ ╨╢╤Г╤А╨╜╨░╨╗╨╡ ╨Ш╨С
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '500':
+          description: ╨Т╤А╨╡╨╝╨╡╨╜╨╜╨░╤П ╨╛╤И╨╕╨▒╨║╨░, ╤И╨╗╤О╨╖ ╨┐╨╛╨▓╤В╨╛╤А╨╕╤В ╨┤╨╛╤Б╤В╨░╨▓╨║╤Г
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      x-signature-algorithm: HMAC-SHA256 ╨┐╨╛ ╤Б╤В╤А╨╛╨║╨╡ <t>.<╤Б╤Л╤А╨╛╨╡ ╤В╨╡╨╗╨╛>, ╤Б╤А╨░╨▓╨╜╨╡╨╜╨╕╨╡ ╨╖╨░ ╨┐╨╛╤Б╤В╨╛╤П╨╜╨╜╨╛╨╡ ╨▓╤А╨╡╨╝╤П
+      x-processing-deadline-ms: 2000
+      x-idempotency: eventId ╨╕ providerPaymentId, ╨╛╨║╨╜╨╛ 30 ╤Б╤Г╤В╨╛╨║
+
+components:
+
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access-╤В╨╛╨║╨╡╨╜ ╨┐╨╛╤Б╨╡╤В╨╕╤В╨╡╨╗╤П, ╤Б╨╛╤В╤А╤Г╨┤╨╜╨╕╨║╨░ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨╕ ╨╕╨╗╨╕ ╨░╨┤╨╝╨╕╨╜╨╕╤Б╤В╤А╨░╤В╨╛╤А╨░
+    orderToken:
+      type: apiKey
+      in: header
+      name: X-Order-Token
+      description: ╨в╨╛╨║╨╡╨╜ ╨│╨╛╤Б╤В╨╡╨▓╨╛╨│╨╛ ╨╖╨░╨║╨░╨╖╨░, ╨▓╤Л╨┤╨░╨╜╨╜╤Л╨╣ ╨▓ ╨╛╤В╨▓╨╡╤В╨╡ POST /orders
+
+  parameters:
+    OrderIdPath:
+      name: orderId
+      in: path
+      required: true
+      description: ╨Т╨╜╤Г╤В╤А╨╡╨╜╨╜╨╕╨╣ ╨╕╨┤╨╡╨╜╤В╨╕╤Д╨╕╨║╨░╤В╨╛╤А ╨╖╨░╨║╨░╨╖╨░
+      schema:
+        type: integer
+        format: int64
+      example: 88301
+    PaymentId:
+      name: paymentId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+      example: 51207
+    RefundId:
+      name: refundId
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+      example: 3021
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: |
+        UUID v4. ╨Ъ╨╗╤О╤З ╨╢╨╕╨▓╤С╤В 24 ╤З╨░╤Б╨░: ╨┐╨╛╨▓╤В╨╛╤А ╤Б ╤В╨╡╨╝ ╨╢╨╡ ╨║╨╗╤О╤З╨╛╨╝ ╨╕ ╤В╨╡╨╗╨╛╨╝ ╨▓╨╛╨╖╨▓╤А╨░╤Й╨░╨╡╤В
+        ╤Б╨╛╤Е╤А╨░╨╜╤С╨╜╨╜╤Л╨╣ ╤А╨╡╨╖╤Г╨╗╤М╤В╨░╤В, ╤Б ╨┤╤А╤Г╨│╨╕╨╝ ╤В╨╡╨╗╨╛╨╝ тАФ 409 IDEMPOTENCY_KEY_REUSED.
+      schema:
+        type: string
+        format: uuid
+      example: 2b7c1f0a-6b1e-4d5a-9c3f-7a8b9c0d1e2f
+    Limit:
+      name: limit
+      in: query
+      required: false
+      description: ╨а╨░╨╖╨╝╨╡╤А ╤Б╤В╤А╨░╨╜╨╕╤Ж╤Л, ╨┐╨╛ ╤Г╨╝╨╛╨╗╤З╨░╨╜╨╕╤О 20
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      description: ╨Ъ╤Г╤А╤Б╨╛╤А ╤Б╨╗╨╡╨┤╤Г╤О╤Й╨╡╨╣ ╤Б╤В╤А╨░╨╜╨╕╤Ж╤Л ╨╕╨╖ ╨┐╤А╨╡╨┤╤Л╨┤╤Г╤Й╨╡╨│╨╛ ╨╛╤В╨▓╨╡╤В╨░
+      schema:
+        type: string
+
+  headers:
+    RetryAfter:
+      description: ╨з╨╡╤А╨╡╨╖ ╤Б╨║╨╛╨╗╤М╨║╨╛ ╤Б╨╡╨║╤Г╨╜╨┤ ╨┐╨╛╨▓╤В╨╛╤А╨╕╤В╤М ╨╖╨░╨┐╤А╨╛╤Б
+      schema:
+        type: integer
+        minimum: 1
+      example: 30
+    RateLimitLimit:
+      description: ╨Ы╨╕╨╝╨╕╤В ╨╖╨░╨┐╤А╨╛╤Б╨╛╨▓ ╨▓ ╨╛╨║╨╜╨╡
+      schema:
+        type: integer
+      example: 100
+    RateLimitRemaining:
+      description: ╨Ю╤Б╤В╨░╤В╨╛╨║ ╨╖╨░╨┐╤А╨╛╤Б╨╛╨▓ ╨▓ ╨╛╨║╨╜╨╡
+      schema:
+        type: integer
+      example: 42
+    RateLimitReset:
+      description: Unix-╨▓╤А╨╡╨╝╤П ╤Б╨▒╤А╨╛╤Б╨░ ╨╛╨║╨╜╨░
+      schema:
+        type: integer
+      example: 1763197800
+
+  responses:
+    BadRequest:
+      description: ╨Ю╤И╨╕╨▒╨║╨░ ╤Д╨╛╤А╨╝╨░╤В╨░ ╨╕╨╗╨╕ ╨▓╨░╨╗╨╕╨┤╨░╤Ж╨╕╨╕ ╨┐╨╛╨╗╨╡╨╣
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            validation:
+              value:
+                type: https://api.zooticket.example/problems/validation
+                title: ╨Ю╤И╨╕╨▒╨║╨░ ╨▓╨░╨╗╨╕╨┤╨░╤Ж╨╕╨╕ ╨╖╨░╨┐╤А╨╛╤Б╨░
+                status: 400
+                code: VALIDATION_ERROR
+                detail: ╨Я╨╛╨╗╨╡ items[0].quantity ╨┤╨╛╨╗╨╢╨╜╨╛ ╨▒╤Л╤В╤М ╨▒╨╛╨╗╤М╤И╨╡ ╨╜╤Г╨╗╤П
+                details:
+                  errors:
+                    - field: items[0].quantity
+                      message: ╨┤╨╛╨╗╨╢╨╜╨╛ ╨▒╤Л╤В╤М ╨╛╤В 1 ╨┤╨╛ 10
+    Unauthorized:
+      description: ╨Э╨╡╤В ╤В╨╛╨║╨╡╨╜╨░, ╤В╨╛╨║╨╡╨╜ ╨╕╤Б╤В╤С╨║ ╨╕╨╗╨╕ ╨╜╨╡ ╨┐╤А╨╕╨╜╨░╨┤╨╗╨╡╨╢╨╕╤В ╨┐╨╛╨╗╤М╨╖╨╛╨▓╨░╤В╨╡╨╗╤О
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: ╨а╨╛╨╗╤М ╨╜╨╡ ╨┤╨░╤С╤В ╨┐╤А╨░╨▓ ╨╜╨░ ╨╛╨┐╨╡╤А╨░╤Ж╨╕╤О
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: ╨а╨╡╤Б╤Г╤А╤Б ╨╜╨╡ ╨╜╨░╨╣╨┤╨╡╨╜ ╨╕╨╗╨╕ ╨╜╨╡ ╨┐╤А╨╕╨╜╨░╨┤╨╗╨╡╨╢╨╕╤В ╨┐╨╛╨╗╤М╨╖╨╛╨▓╨░╤В╨╡╨╗╤О
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    UnprocessableEntity:
+      description: PAYMENT_DECLINED, PAYMENT_INSUFFICIENT_FUNDS, PAYMENT_3DS_FAILED, UNSUPPORTED_PAYMENT_METHOD ╨╕╨╗╨╕ UNSUPPORTED_CURRENCY
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          examples:
+            declined:
+              value:
+                type: https://api.zooticket.example/problems/payment-declined
+                title: ╨Я╨╗╨░╤В╤С╨╢ ╨╛╤В╨║╨╗╨╛╨╜╤С╨╜
+                status: 422
+                code: PAYMENT_DECLINED
+                detail: ╨С╨░╨╜╨║ ╨╛╤В╨║╨╗╨╛╨╜╨╕╨╗ ╨╛╨┐╨╡╤А╨░╤Ж╨╕╤О, ╨┐╨╛╨┐╤А╨╛╨▒╤Г╨╣╤В╨╡ ╨┤╤А╤Г╨│╤Г╤О ╨║╨░╤А╤В╤Г
+    RateLimited:
+      description: ╨Я╤А╨╡╨▓╤Л╤И╨╡╨╜ ╨╗╨╕╨╝╨╕╤В ╤З╨░╤Б╤В╨╛╤В╤Л ╨╖╨░╨┐╤А╨╛╤Б╨╛╨▓
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+        X-RateLimit-Limit:
+          $ref: '#/components/headers/RateLimitLimit'
+        X-RateLimit-Remaining:
+          $ref: '#/components/headers/RateLimitRemaining'
+        X-RateLimit-Reset:
+          $ref: '#/components/headers/RateLimitReset'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    ServiceUnavailable:
+      description: ╨и╨╗╤О╨╖ ╨╜╨╡╨┤╨╛╤Б╤В╤Г╨┐╨╡╨╜, ╨╛╨┐╨╡╤А╨░╤Ж╨╕╤П ╨╜╨╡ ╨▓╤Л╨┐╨╛╨╗╨╜╨╡╨╜╨░
+      headers:
+        Retry-After:
+          $ref: '#/components/headers/RetryAfter'
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InternalError:
+      description: ╨Т╨╜╤Г╤В╤А╨╡╨╜╨╜╤П╤П ╨╛╤И╨╕╨▒╨║╨░, ╨▓ ╤В╨╡╨╗╨╡ traceId ╨┤╨╗╤П ╨╛╨▒╤А╨░╤Й╨╡╨╜╨╕╤П ╨▓ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╤Г
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+
+  schemas:
+
+    Money:
+      type: object
+      description: ╨Ф╨╡╨╜╨╡╨╢╨╜╨░╤П ╤Б╤Г╨╝╨╝╨░; ╨▓╨░╨╗╤О╤В╨░ ╨╛╤В╨┤╨╡╨╗╤М╨╜╤Л╨╝ ╨┐╨╛╨╗╨╡╨╝, ╤З╨╕╤Б╨╗╨╛ ╤Б ╨┤╨▓╤Г╨╝╤П ╨╖╨╜╨░╨║╨░╨╝╨╕
+      required: [value, currency]
+      additionalProperties: false
+      properties:
+        value:
+          type: number
+          multipleOf: 0.01
+          minimum: 0
+          example: 1500.00
+        currency:
+          type: string
+          pattern: '^[A-Z]{3}$'
+          example: RUB
+
+    OrderStatus:
+      type: string
+      description: |
+        pending тАФ ╨╢╨┤╤С╤В ╨╛╨┐╨╗╨░╤В╤Л, paid тАФ ╨╛╨┐╨╗╨░╤З╨╡╨╜, canceled тАФ ╨╛╤В╨╝╨╡╨╜╤С╨╜ ╨┐╨╛╤Б╨╡╤В╨╕╤В╨╡╨╗╨╡╨╝,
+        expired тАФ ╨╕╤Б╤В╤С╨║ ╤А╨╡╨╖╨╡╤А╨▓, refunded тАФ ╨▓╨╛╨╖╨▓╤А╨░╤Й╨╡╨╜╤Л ╨▓╤Б╨╡ ╨▒╨╕╨╗╨╡╤В╤Л,
+        partially_refunded тАФ ╨▓╨╛╨╖╨▓╤А╨░╤Й╨╡╨╜╨░ ╤З╨░╤Б╤В╤М ╨▒╨╕╨╗╨╡╤В╨╛╨▓
+      enum: [pending, paid, canceled, expired, refunded, partially_refunded]
+
+    OrderItemInput:
+      type: object
+      required: [ticketTypeId, quantity]
+      additionalProperties: false
+      properties:
+        ticketTypeId:
+          type: integer
+          format: int64
+          description: ╨в╨╕╨┐ ╨▒╨╕╨╗╨╡╤В╨░ ╨╕╨╖ GET /ticket-types
+          example: 1
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 10
+          example: 2
+
+    CreateOrderRequest:
+      type: object
+      required: [slotId, email, items]
+      additionalProperties: false
+      properties:
+        slotId:
+          type: integer
+          format: int64
+          example: 1187
+        email:
+          type: string
+          format: email
+          description: ╨Я╨╛╨╗╤Г╤З╨░╤В╨╡╨╗╤М ╨▒╨╕╨╗╨╡╤В╨╛╨▓ ╨╕ ╤Д╨╕╤Б╨║╨░╨╗╤М╨╜╨╛╨│╨╛ ╤З╨╡╨║╨░
+          example: visitor@example.com
+        items:
+          type: array
+          minItems: 1
+          maxItems: 5
+          items:
+            $ref: '#/components/schemas/OrderItemInput'
+
+    SlotSummary:
+      type: object
+      required: [id, startAt, endAt]
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1187
+        startAt:
+          type: string
+          format: date-time
+          example: '2026-11-15T12:00:00+03:00'
+        endAt:
+          type: string
+          format: date-time
+          example: '2026-11-15T14:00:00+03:00'
+
+    OrderItem:
+      type: object
+      required: [id, ticketTypeId, quantity, unitPrice, amount]
+      properties:
+        id:
+          type: integer
+          format: int64
+        ticketTypeId:
+          type: integer
+          format: int64
+        ticketTypeName:
+          type: string
+          example: ╨Т╨╖╤А╨╛╤Б╨╗╤Л╨╣
+        quantity:
+          type: integer
+          example: 2
+        unitPrice:
+          $ref: '#/components/schemas/Money'
+        amount:
+          $ref: '#/components/schemas/Money'
+        ticketIds:
+          type: array
+          description: ╨С╨╕╨╗╨╡╤В╤Л, ╨▓╤Л╨┐╤Г╤Й╨╡╨╜╨╜╤Л╨╡ ╨┐╨╛ ╨┐╨╛╨╖╨╕╤Ж╨╕╨╕ ╨┐╨╛╤Б╨╗╨╡ ╨╛╨┐╨╗╨░╤В╤Л
+          items:
+            type: integer
+            format: int64
+
+    Order:
+      type: object
+      required: [id, publicId, status, totalAmount, reservationExpiresAt, createdAt, slot, items]
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 88301
+        publicId:
+          type: string
+          description: ╨Я╤Г╨▒╨╗╨╕╤З╨╜╤Л╨╣ ╨╜╨╛╨╝╨╡╤А ╨╖╨░╨║╨░╨╖╨░ ╨┤╨╗╤П ╨┐╨╕╤Б╨╡╨╝ ╨╕ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨╕
+          example: ZT-004512
+        status:
+          $ref: '#/components/schemas/OrderStatus'
+        totalAmount:
+          $ref: '#/components/schemas/Money'
+        reservationExpiresAt:
+          type: string
+          format: date-time
+          description: ╨Ъ╨╛╨╜╨╡╤Ж 15-╨╝╨╕╨╜╤Г╤В╨╜╨╛╨│╨╛ ╤А╨╡╨╖╨╡╤А╨▓╨░ ╤С╨╝╨║╨╛╤Б╤В╨╕
+        createdAt:
+          type: string
+          format: date-time
+        paidAt:
+          type: string
+          format: date-time
+          nullable: true
+        paymentUrl:
+          type: string
+          format: uri
+          nullable: true
+          description: ╨б╤Б╤Л╨╗╨║╨░ ╨╜╨░ hosted-╤Б╤В╤А╨░╨╜╨╕╤Ж╤Г ╨╛╨┐╨╗╨░╤В╤Л; null ╨┤╨╗╤П ╨╛╨┐╨╗╨░╤З╨╡╨╜╨╜╤Л╤Е ╨╕ ╨╕╤Б╤В╤С╨║╤И╨╕╤Е ╨╖╨░╨║╨░╨╖╨╛╨▓
+        slot:
+          $ref: '#/components/schemas/SlotSummary'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+
+    CreateOrderResponse:
+      allOf:
+        - $ref: '#/components/schemas/Order'
+        - type: object
+          properties:
+            orderToken:
+              type: string
+              nullable: true
+              description: |
+                ╨в╨╛╨║╨╡╨╜ ╨┤╨╛╤Б╤В╤Г╨┐╨░ ╨║ ╨│╨╛╤Б╤В╨╡╨▓╨╛╨╝╤Г ╨╖╨░╨║╨░╨╖╤Г; ╨┐╨╡╤А╨╡╨┤╨░╤С╤В╤Б╤П ╨▓ X-Order-Token.
+                null ╨┤╨╗╤П ╨░╨▓╤В╨╛╤А╨╕╨╖╨╛╨▓╨░╨╜╨╜╨╛╨│╨╛ ╨┐╨╛╤Б╨╡╤В╨╕╤В╨╡╨╗╤П.
+              example: 9c1f0d3e-8f4a-4b3c-9d21-6f0a1b2c3d4e
+
+    OrderList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+        nextCursor:
+          type: string
+          nullable: true
+          description: null, ╨╡╤Б╨╗╨╕ ╤Б╤В╤А╨░╨╜╨╕╤Ж ╨▒╨╛╨╗╤М╤И╨╡ ╨╜╨╡╤В
+
+    PaymentStatus:
+      type: string
+      description: |
+        created тАФ ╨┐╨╗╨░╤В╤С╨╢ ╤Б╨╛╨╖╨┤╨░╨╜ ╨╕ ╨╢╨┤╤С╤В ╨╛╨┐╨╗╨░╤В╤Л, succeeded тАФ ╨╛╨┐╨╗╨░╤З╨╡╨╜,
+        failed тАФ ╨╛╤В╨║╨╗╨╛╨╜╤С╨╜, expired тАФ ╨╕╤Б╤В╤С╨║ ╨▓╨╝╨╡╤Б╤В╨╡ ╤Б ╤А╨╡╨╖╨╡╤А╨▓╨╛╨╝,
+        refunded тАФ ╨┤╨╡╨╜╤М╨│╨╕ ╨▓╨╛╨╖╨▓╤А╨░╤Й╨╡╨╜╤Л
+      enum: [created, succeeded, failed, expired, refunded]
+
+    PaymentMethod:
+      type: string
+      enum: [card, apple_pay]
+      description: ╨б╨С╨Я ╨╖╨░╤А╨╡╨╖╨╡╤А╨▓╨╕╤А╨╛╨▓╨░╨╜ ╨▓ ╨╝╨╛╨┤╨╡╨╗╨╕ ╨┤╨░╨╜╨╜╤Л╤Е, ╨╜╨╛ ╨▓ ╤В╨╡╨║╤Г╤Й╨╡╨╝ ╨╛╨▒╤К╤С╨╝╨╡ ╨╜╨╡ ╨▓╨║╨╗╤О╤З╤С╨╜
+
+    Receipt:
+      type: object
+      description: ╨д╨╕╤Б╨║╨░╨╗╤М╨╜╤Л╨╣ ╤З╨╡╨║, ╤Б╤Д╨╛╤А╨╝╨╕╤А╨╛╨▓╨░╨╜╨╜╤Л╨╣ ╤И╨╗╤О╨╖╨╛╨╝ ╨╕╨╗╨╕ ╨Ю╨д╨Ф
+      properties:
+        fiscalId:
+          type: string
+          description: ╨д╨╕╤Б╨║╨░╨╗╤М╨╜╤Л╨╣ ╨┐╤А╨╕╨╖╨╜╨░╨║ ╨┤╨╛╨║╤Г╨╝╨╡╨╜╤В╨░
+          example: '9287441000123456'
+        url:
+          type: string
+          format: uri
+          example: https://receipt.provider.example/r/9f21c
+        issuedAt:
+          type: string
+          format: date-time
+          example: '2026-11-15T09:41:15+03:00'
+
+    ReceiptInput:
+      type: object
+      description: ╨Я╨╛╨╗╤Г╤З╨░╤В╨╡╨╗╤М ╤З╨╡╨║╨░; ╨┐╨╛ ╤Г╨╝╨╛╨╗╤З╨░╨╜╨╕╤О тАФ e-mail ╨╖╨░╨║╨░╨╖╨░
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+          example: visitor@example.com
+        phone:
+          type: string
+          description: ╨в╨╡╨╗╨╡╤Д╨╛╨╜ ╨┤╨╗╤П ╤З╨╡╨║╨╛╨▓ ╨┐╨╛ ╨б╨С╨Я ╨▓ ╨▒╤Г╨┤╤Г╤Й╨╡╨╝
+
+    CreatePaymentRequest:
+      type: object
+      required: [orderId, method, returnUrl]
+      additionalProperties: false
+      properties:
+        orderId:
+          type: integer
+          format: int64
+          example: 88301
+        method:
+          $ref: '#/components/schemas/PaymentMethod'
+        returnUrl:
+          type: string
+          format: uri
+          description: ╨Р╨▒╤Б╨╛╨╗╤О╤В╨╜╤Л╨╣ HTTPS-╨░╨┤╤А╨╡╤Б ╨▓╨╛╨╖╨▓╤А╨░╤В╨░ ╨╕╨╖ allowlist ╨┤╨╛╨╝╨╡╨╜╨░
+          example: https://zooticket.example/checkout/return?order=ZT-004512
+        locale:
+          type: string
+          default: ru-RU
+          example: ru-RU
+        receipt:
+          $ref: '#/components/schemas/ReceiptInput'
+
+    Payment:
+      type: object
+      required: [id, providerPaymentId, orderId, orderPublicId, status, method, amount, expiresAt, createdAt]
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 51207
+        providerPaymentId:
+          type: string
+          description: ╨Ш╨┤╨╡╨╜╤В╨╕╤Д╨╕╨║╨░╤В╨╛╤А ╨┐╨╗╨░╤В╨╡╨╢╨░ ╨▓ ╤И╨╗╤О╨╖╨╡
+          example: pay_9f21c
+        orderId:
+          type: integer
+          format: int64
+          example: 88301
+        orderPublicId:
+          type: string
+          example: ZT-004512
+        orderStatus:
+          $ref: '#/components/schemas/OrderStatus'
+        status:
+          $ref: '#/components/schemas/PaymentStatus'
+        method:
+          $ref: '#/components/schemas/PaymentMethod'
+        amount:
+          $ref: '#/components/schemas/Money'
+        paymentUrl:
+          type: string
+          format: uri
+          nullable: true
+          description: ╨б╤Б╤Л╨╗╨║╨░ ╨╜╨░ hosted-╤Б╤В╤А╨░╨╜╨╕╤Ж╤Г ╤И╨╗╤О╨╖╨░; null ╨┤╨╗╤П ╨╖╨░╨▓╨╡╤А╤И╤С╨╜╨╜╤Л╤Е ╨┐╨╗╨░╤В╨╡╨╢╨╡╨╣
+        failureCode:
+          type: string
+          nullable: true
+          description: ╨Ъ╨╛╨┤ ╨╛╤В╨║╨░╨╖╨░ ╤И╨╗╤О╨╖╨░ ╨┐╤А╨╕ status = failed
+          example: PAYMENT_DECLINED
+        receipt:
+          $ref: '#/components/schemas/Receipt'
+        expiresAt:
+          type: string
+          format: date-time
+          description: ╨б╨╛╨▓╨┐╨░╨┤╨░╨╡╤В ╤Б ╨║╨╛╨╜╤Ж╨╛╨╝ ╤А╨╡╨╖╨╡╤А╨▓╨░ ╨╖╨░╨║╨░╨╖╨░
+        nextPollAfter:
+          type: string
+          format: date-time
+          description: ╨Ъ╨╛╨│╨┤╨░ ╨║╨╗╨╕╨╡╨╜╤В╤Г ╨╕╨╝╨╡╨╡╤В ╤Б╨╝╤Л╤Б╨╗ ╨┐╨╛╨▓╤В╨╛╤А╨╕╤В╤М GET ╤Б╤В╨░╤В╤Г╤Б╨░
+        createdAt:
+          type: string
+          format: date-time
+        paidAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    PaymentList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Payment'
+        nextCursor:
+          type: string
+          nullable: true
+
+    ApplePaySessionRequest:
+      type: object
+      required: [validationUrl]
+      additionalProperties: false
+      properties:
+        validationUrl:
+          type: string
+          format: uri
+          description: URL merchant validation ╨╕╨╖ Apple Pay JS
+          example: https://apple-pay-gateway.apple.com/paymentservices/startSession
+
+    ApplePaySessionResponse:
+      type: object
+      description: ╨Ю╤В╨▓╨╡╤В Apple Pay merchant session, ╨┐╨╡╤А╨╡╨┤╨░╤С╤В╤Б╤П ╨▓ ApplePaySession.completeMerchantValidation
+      additionalProperties: true
+
+    RefundReason:
+      type: string
+      description: |
+        visitor_request тАФ ╨╖╨░╤П╨▓╨║╨░ ╨┐╨╛╤Б╨╡╤В╨╕╤В╨╡╨╗╤П, slot_canceled тАФ ╨╛╤В╨╝╨╡╨╜╨░ ╤Б╨╗╨╛╤В╨░
+        ╨╖╨╛╨╛╨┐╨░╤А╨║╨╛╨╝, duplicate_payment тАФ ╨┤╨▓╨╛╨╣╨╜╨╛╨╡ ╤Б╨┐╨╕╤Б╨░╨╜╨╕╨╡,
+        payment_after_expiry тАФ ╨╛╨┐╨╗╨░╤В╨░ ╨┐╨╛╤Б╨╗╨╡ ╨╕╤Б╤В╨╡╤З╨╡╨╜╨╕╤П ╤А╨╡╨╖╨╡╤А╨▓╨░
+      enum: [visitor_request, slot_canceled, duplicate_payment, payment_after_expiry]
+
+    RefundStatus:
+      type: string
+      description: |
+        requested тАФ ╨╖╨░╤П╨▓╨║╨░ ╤Б╨╛╨╖╨┤╨░╨╜╨░, approved тАФ ╨╛╨┤╨╛╨▒╤А╨╡╨╜╨░, rejected тАФ ╨╛╤В╨║╨╗╨╛╨╜╨╡╨╜╨░,
+        processing тАФ ╨▓╨╛╨╖╨▓╤А╨░╤В ╨╛╤В╨┐╤А╨░╨▓╨╗╨╡╨╜ ╤И╨╗╤О╨╖╤Г, succeeded тАФ ╨┤╨╡╨╜╤М╨│╨╕ ╨▓╨╛╨╖╨▓╤А╨░╤Й╨╡╨╜╤Л,
+        failed тАФ ╤И╨╗╤О╨╖ ╨╜╨╡ ╤Б╨╝╨╛╨│ ╨▓╤Л╨┐╨╛╨╗╨╜╨╕╤В╤М ╨▓╨╛╨╖╨▓╤А╨░╤В
+      enum: [requested, approved, rejected, processing, succeeded, failed]
+
+    CreateRefundRequest:
+      type: object
+      required: [orderId, ticketIds, reason]
+      additionalProperties: false
+      properties:
+        orderId:
+          type: integer
+          format: int64
+          example: 88301
+        ticketIds:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            type: integer
+            format: int64
+          example: [91011]
+        reason:
+          $ref: '#/components/schemas/RefundReason'
+        comment:
+          type: string
+          maxLength: 500
+          example: ╨Я╨╗╨░╨╜╤Л ╨╕╨╖╨╝╨╡╨╜╨╕╨╗╨╕╤Б╤М
+        smsCode:
+          type: string
+          pattern: '^[0-9]{6}$'
+          description: ╨Ъ╨╛╨┤ ╨┐╨╛╨┤╤В╨▓╨╡╤А╨╢╨┤╨╡╨╜╨╕╤П ╨┤╨╗╤П ╨│╨╛╤Б╤В╨╡╨▓╨╛╨│╨╛ ╨╖╨░╨║╨░╨╖╨░
+
+    Refund:
+      type: object
+      required: [id, paymentId, orderId, ticketIds, amount, reason, status, requestedAt, refundDeadline]
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 3021
+        paymentId:
+          type: integer
+          format: int64
+          example: 51207
+        orderId:
+          type: integer
+          format: int64
+          example: 88301
+        ticketIds:
+          type: array
+          items:
+            type: integer
+            format: int64
+        amount:
+          $ref: '#/components/schemas/Money'
+        reason:
+          $ref: '#/components/schemas/RefundReason'
+        status:
+          $ref: '#/components/schemas/RefundStatus'
+        requestedBy:
+          type: integer
+          format: int64
+          nullable: true
+          description: null ╨┤╨╗╤П ╨│╨╛╤Б╤В╨╡╨▓╨╛╨│╨╛ ╨╖╨░╨║╨░╨╖╨░
+        requestedAt:
+          type: string
+          format: date-time
+        decidedAt:
+          type: string
+          format: date-time
+          nullable: true
+        refundDeadline:
+          type: string
+          format: date-time
+          description: ╨У╤А╨░╨╜╨╕╤Ж╨░ ╨▓╨╛╨╖╨▓╤А╨░╤В╨░ тАФ 24 ╤З╨░╤Б╨░ ╨┤╨╛ ╨╜╨░╤З╨░╨╗╨░ ╤Б╨╗╨╛╤В╨░
+        providerRefundId:
+          type: string
+          nullable: true
+          example: rf_44b1
+        comment:
+          type: string
+          nullable: true
+
+    RefundList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Refund'
+        nextCursor:
+          type: string
+          nullable: true
+
+    RefundDecisionRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        comment:
+          type: string
+          maxLength: 500
+          description: ╨Ъ╨╛╨╝╨╝╨╡╨╜╤В╨░╤А╨╕╨╣ ╨┤╨╗╤П ╨╕╤Б╤В╨╛╤А╨╕╨╕ ╨╖╨░╤П╨▓╨║╨╕
+
+    RefundRejectRequest:
+      type: object
+      required: [reason]
+      additionalProperties: false
+      properties:
+        reason:
+          type: string
+          maxLength: 500
+          description: ╨Я╤А╨╕╤З╨╕╨╜╨░ ╨╛╤В╨║╨╗╨╛╨╜╨╡╨╜╨╕╤П, ╨▓╨╕╨┤╨╜╨░ ╨┐╨╛╤Б╨╡╤В╨╕╤В╨╡╨╗╤О
+        comment:
+          type: string
+          maxLength: 500
+          description: ╨Т╨╜╤Г╤В╤А╨╡╨╜╨╜╨╕╨╣ ╨║╨╛╨╝╨╝╨╡╨╜╤В╨░╤А╨╕╨╣ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨╕
+
+    ProviderEvent:
+      type: object
+      description: |
+        ╨б╨╛╨▒╤Л╤В╨╕╨╡ ╤И╨╗╤О╨╖╨░. ╨Ф╨╗╤П ╤Б╨╛╨▒╤Л╤В╨╕╨╣ refund.* ╨╛╨▒╤П╨╖╨░╤В╨╡╨╗╨╡╨╜ `refundId`;
+        ╨┤╨╗╤П payment.* тАФ `method`. ╨б╤Г╨╝╨╝╨░ ╨╕╨╖ ╤В╨╡╨╗╨░ ╨╜╨╡ ╤П╨▓╨╗╤П╨╡╤В╤Б╤П ╨┤╨╛╨▓╨╡╤А╨╡╨╜╨╜╨╛╨╣:
+        ZooTicket ╤Б╨▓╨╡╤А╤П╨╡╤В ╨╡╤С ╤Б ╨╖╨░╨║╨░╨╖╨╛╨╝.
+      required: [eventId, event, paymentId, orderId, amount, occurredAt]
+      additionalProperties: false
+      properties:
+        eventId:
+          type: string
+          description: ╨Ш╨┤╨╡╨╜╤В╨╕╤Д╨╕╨║╨░╤В╨╛╤А ╤Б╨╛╨▒╤Л╤В╨╕╤П ╨┤╨╗╤П ╨┤╨╡╨┤╤Г╨┐╨╗╨╕╨║╨░╤Ж╨╕╨╕
+          example: evt_7731a0
+        event:
+          type: string
+          enum:
+            - payment.succeeded
+            - payment.failed
+            - payment.expired
+            - refund.completed
+            - refund.failed
+        paymentId:
+          type: string
+          description: providerPaymentId ╨┐╨╗╨░╤В╨╡╨╢╨░
+          example: pay_9f21c
+        refundId:
+          type: string
+          description: providerRefundId; ╨╛╨▒╤П╨╖╨░╤В╨╡╨╗╨╡╨╜ ╨┤╨╗╤П ╤Б╨╛╨▒╤Л╤В╨╕╨╣ ╨▓╨╛╨╖╨▓╤А╨░╤В╨░
+          example: rf_44b1
+        orderId:
+          type: string
+          description: ╨Я╤Г╨▒╨╗╨╕╤З╨╜╤Л╨╣ ╨╜╨╛╨╝╨╡╤А ╨╖╨░╨║╨░╨╖╨░ ZT-NNNNNN
+          example: ZT-004512
+        amount:
+          $ref: '#/components/schemas/Money'
+        method:
+          $ref: '#/components/schemas/PaymentMethod'
+        failureCode:
+          type: string
+          description: ╨Я╤А╨╕╤З╨╕╨╜╨░ ╨╛╤В╨║╨░╨╖╨░ ╨┐╤А╨╕ payment.failed
+          example: PAYMENT_INSUFFICIENT_FUNDS
+        occurredAt:
+          type: string
+          format: date-time
+          example: '2026-11-15T09:41:12Z'
+        receipt:
+          $ref: '#/components/schemas/Receipt'
+
+    WebhookAck:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [accepted, duplicate, ignored]
+
+    Problem:
+      type: object
+      description: Problem Details (RFC 9457) ╤Б ╨┤╨╛╨┐╨╛╨╗╨╜╨╕╤В╨╡╨╗╤М╨╜╤Л╨╝ ╨┐╨╛╨╗╨╡╨╝ code
+      required: [type, title, status]
+      properties:
+        type:
+          type: string
+          format: uri
+          example: https://api.zooticket.example/problems/payment-declined
+        title:
+          type: string
+          example: ╨Я╨╗╨░╤В╤С╨╢ ╨╛╤В╨║╨╗╨╛╨╜╤С╨╜
+        status:
+          type: integer
+          example: 422
+        detail:
+          type: string
+          example: ╨С╨░╨╜╨║ ╨╛╤В╨║╨╗╨╛╨╜╨╕╨╗ ╨╛╨┐╨╡╤А╨░╤Ж╨╕╤О, ╨┐╨╛╨┐╤А╨╛╨▒╤Г╨╣╤В╨╡ ╨┤╤А╤Г╨│╤Г╤О ╨║╨░╤А╤В╤Г
+        instance:
+          type: string
+          format: uri
+          description: URI ╨╖╨░╨┐╤А╨╛╤Б╨░, ╨╜╨░ ╨║╨╛╤В╨╛╤А╨╛╨╝ ╨┐╤А╨╛╨╕╨╖╨╛╤И╨╗╨░ ╨╛╤И╨╕╨▒╨║╨░
+        code:
+          type: string
+          description: ╨Ь╨░╤И╨╕╨╜╨╜╤Л╨╣ ╨║╨╛╨┤ ╨╛╤И╨╕╨▒╨║╨╕ ZooTicket
+          example: PAYMENT_DECLINED
+        traceId:
+          type: string
+          description: ╨Ш╨┤╨╡╨╜╤В╨╕╤Д╨╕╨║╨░╤В╨╛╤А ╨╖╨░╨┐╤А╨╛╤Б╨░ ╨┤╨╗╤П ╨╗╨╛╨│╨╛╨▓ ╨╕ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨╕
+        details:
+          type: object
+          additionalProperties: true
+          description: ╨Ф╨╛╨┐╨╛╨╗╨╜╨╕╤В╨╡╨╗╤М╨╜╤Л╨╡ ╨┤╨░╨╜╨╜╤Л╨╡ ╨╛╤И╨╕╨▒╨║╨╕, ╨╜╨░╨┐╤А╨╕╨╝╨╡╤А remaining, reason, errors
