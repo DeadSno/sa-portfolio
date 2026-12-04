@@ -172,3 +172,7 @@ prototype-check.png
 # Локальная база DuckDB (создаётся MCP-сервером, не коммитится)
 data/*.duckdb
 data/*.duckdb.wal
+
+# Python: кэш байт-кода
+__pycache__/
+*.pyc
