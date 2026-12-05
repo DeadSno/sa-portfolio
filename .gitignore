@@ -176,3 +176,6 @@ data/*.duckdb.wal
 # Python: кэш байт-кода
 __pycache__/
 *.pyc
+
+# TTS-записи тестового набора: генерируются локально
+interview/testset/audio/
