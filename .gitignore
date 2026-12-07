@@ -179,3 +179,4 @@ __pycache__/
 
 # TTS-записи тестового набора: генерируются локально
 interview/testset/audio/
+interview/testset/meeting/
