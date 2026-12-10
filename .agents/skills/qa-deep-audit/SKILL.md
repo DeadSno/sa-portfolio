@@ -4,7 +4,7 @@ description: Аудит качества аналитических артефа
 license: MIT
 version: v1.0-aston
 updated: 2026-11-11
-project: aston-system-analyst-portfolio
+project: aston-sa-portfolio
 ---
 
 # QA Deep Audit (Aston)
@@ -138,11 +138,11 @@ project: aston-system-analyst-portfolio
 
 ## Источник роста
 
-Аудит — не разовая акция: после закрытия пробелов в
-[матрице](../../02-матрица-теория-практика.md) статус темы 6 меняется с ◐ на ✅.
+Аудит — не разовая акция: после закрытия пробелов статус темы 6
+в матрице теории (репозиторий `system-analysis-theory`) меняется с ◐ на ✅.
 
 ## См. также
 
-- [Тест-кейсы UC-OP-01](../../zooticket/docs/07-methodology/test-cases-uc-op-01-purchase-ticket.md) — эталон формата
-- [UC-ADM-01](../../zooticket/docs/02-use-cases/UC-ADM-01-view-sales-analytics.md) — сценарий без тест-кейсов
-- [Интеграции](../../zooticket/docs/04-integrations/payment-gateway.md) — таблицы ошибок
+- [Тест-кейсы UC-OP-01](../../../zooticket/docs/07-methodology/test-cases-uc-op-01-purchase-ticket.md) — эталон формата
+- [UC-ADM-01](../../../zooticket/docs/02-use-cases/UC-ADM-01-view-sales-analytics.md) — сценарий без тест-кейсов
+- [Интеграции](../../../zooticket/docs/04-integrations/payment-gateway.md) — таблицы ошибок
