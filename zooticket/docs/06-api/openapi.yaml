@@ -1,22 +1,26 @@
 openapi: 3.0.3
 
 info:
-  title: ZooTicket — API покупки и оплаты билетов
-  version: 0.1.0
+  title: ZooTicket — API системы
+  version: 0.2.0
   description: |
-    Контракт HTTP API ZooTicket в части покупки и оплаты билетов: заказы,
-    платежи, возвраты и приём событий платёжного шлюза.
+    Полный контракт HTTP API ZooTicket: каталог и расписание, заказы,
+    платежи, возвраты, билеты, контроль доступа, аналитика и служебные
+    операции.
 
-    Контракт описывает три взаимодействия:
+    Контракт описывает четыре взаимодействия:
 
     1. **Клиентский API** — браузер посетителя и мобильное приложение вызывают
-       операции заказов, платежей и возвратов.
+       операции каталога, заказов, платежей, возвратов и билетов.
     2. **Webhook шлюза** — платёжный шлюз присылает события `payment.*` и
        `refund.*` с HMAC-подписью; это единственный источник истины о статусе
        платежа.
     3. **Исходящий вызов шлюза** — модуль Payments создаёт платёж и возврат на
        стороне провайдера; спецификация провайдера в этот файл не входит,
        правила вызова зафиксированы в `payment-gateway.md`.
+    4. **Контроль доступа** — турникеты вызывают `POST /turnstile/validate`
+       (mTLS и ключ турникета, без JWT); правила проверки QR-кода —
+       в `turnstiles.md` (FR-06).
 
     Контракт-первый подход: файл — единый источник правды для фронтенда,
     бэкенда и тест-кейсов. Бизнес-правила, жизненные циклы статусов и сценарии
@@ -34,7 +38,7 @@ info:
     goal: Довести заказ от выбора слота до оплаченного заказа с электронными билетами и поддержать возврат средств
     participants:
       - ZooTicket — веб-приложение и модуль Payments
-      - Платёжный шлюз (карты, Apple Pay, СБП)
+      - Платёжный шлюз (карты, Apple Pay; СБП зарезервирован вне API)
       - Посетитель и сотрудник поддержки
     dataOwner:
       - Платёжный шлюз — статус платежа, факт возврата, фискальный чек
@@ -45,7 +49,7 @@ info:
     protocol: HTTPS REST, JSON; webhook — POST JSON с HMAC-подписью
     authentication: JWT для посетителя и сотрудника, X-Order-Token для гостевого заказа, HMAC-SHA256 для webhook, mTLS и ключ для исходящих вызовов шлюза
     authorization: visitor — свои заказы; support — заказы и возвраты всех посетителей; admin — настройки и аналитика; шлюз — только webhook
-    contract: Этот OpenAPI-файл; правила и статусы — payments-api.md; интеграция — payment-gateway.md
+    contract: Этот OpenAPI-файл — полный контракт системы (каталог, заказы, платежи, возвраты, билеты, доступ, аналитика, служебные); правила и статусы — payments-api.md и api-specification.md; интеграции — payment-gateway.md и turnstiles.md
     dataMapping: Внутренние числовые id и публичный номер заказа ZT-NNNNNN; суммы в объекте Money; статусы шлюза приводятся к created, succeeded, failed, expired, refunded
     volume: До 5000 одновременных пользователей, пик 50 платежей в минуту, размер сообщения до 64 КБ
     latency: POST /payments p95 не более 800 мс, GET статуса p95 не более 150 мс, обработка webhook не более 2 с
@@ -116,6 +120,26 @@ info:
       code: PAYMENT_DUPLICATE
       retry: false
       userBehaviour: Повтор игнорируется
+    - situation: Недостаточно средств на карте
+      http: 422
+      code: PAYMENT_INSUFFICIENT_FUNDS
+      retry: false
+      userBehaviour: Попробовать другую карту
+    - situation: Подтверждение 3-D Secure не пройдено
+      http: 422
+      code: PAYMENT_3DS_FAILED
+      retry: false
+      userBehaviour: Подтвердить операцию по запросу банка
+    - situation: Способ оплаты не поддерживает шлюз
+      http: 422
+      code: UNSUPPORTED_PAYMENT_METHOD
+      retry: false
+      userBehaviour: Выбрать другой способ оплаты
+    - situation: Валюта платежа не поддерживается
+      http: 422
+      code: UNSUPPORTED_CURRENCY
+      retry: false
+      userBehaviour: Оплатить в рублях
     - situation: Шлюз отклонил платёж
       http: 422
       code: PAYMENT_DECLINED
@@ -141,6 +165,48 @@ info:
       code: INTERNAL_ERROR
       retry: true
       userBehaviour: Сообщить номер обращения из traceId
+    # Коды тега Access (POST /turnstile/validate, FR-06): возвращаются
+    # турникету в поле reason ответа DENY, а не посетителю напрямую.
+    - situation: Подпись QR-кода не совпала
+      http: 409
+      code: INVALID_SIGNATURE
+      retry: false
+      userBehaviour: Обратиться к контролёру
+    - situation: Билет с таким кодом не найден
+      http: 409
+      code: TICKET_NOT_FOUND
+      retry: false
+      userBehaviour: Обратиться в поддержку
+    - situation: Билет не активен (возвращён или аннулирован)
+      http: 409
+      code: TICKET_NOT_ACTIVE
+      retry: false
+      userBehaviour: Обратиться в поддержку
+    - situation: Слот уже закончился
+      http: 409
+      code: EXPIRED
+      retry: false
+      userBehaviour: Купить билет на другой слот
+    - situation: Гость пришёл раньше окна входа (более чем за 30 минут)
+      http: 409
+      code: TOO_EARLY
+      retry: false
+      userBehaviour: Подождать начала окна входа
+    - situation: Текущее время вне интервала слота билета
+      http: 409
+      code: WRONG_SLOT
+      retry: false
+      userBehaviour: Вернуться к своему слоту
+    - situation: Билет уже использован
+      http: 409
+      code: ALREADY_USED
+      retry: false
+      userBehaviour: Билет уже использован, обратиться к контролёру
+    - situation: Турникет неизвестен или не относится к зоне слота
+      http: 409
+      code: TURNSTILE_NOT_ALLOWED
+      retry: false
+      userBehaviour: Обратиться к контролёру
 
 servers:
   - url: https://api.zooticket.example/api/v1
@@ -149,14 +215,26 @@ servers:
     description: Sandbox и тестовые карты шлюза
 
 tags:
+  - name: Auth
+    description: Регистрация, вход и обновление токенов
+  - name: Catalog
+    description: Типы билетов и расписание слотов
   - name: Orders
     description: Заказы, резерв ёмкости и история покупок
   - name: Payments
     description: Платежи по заказу и Apple Pay
   - name: Refunds
     description: Заявки на возврат и решения поддержки
+  - name: Tickets
+    description: Электронные билеты с QR-кодом и PDF-версия
+  - name: Access
+    description: Валидация QR-кода на турникетах и мониторинг
+  - name: Analytics
+    description: Сводка продаж и выгрузки для администратора
   - name: Webhooks
     description: Входящие события платёжного шлюза
+  - name: System
+    description: Проверки готовности и метрики
 
 security:
   - bearerAuth: []
@@ -994,6 +1072,778 @@ paths:
       x-processing-deadline-ms: 2000
       x-idempotency: eventId и providerPaymentId, окно 30 суток
 
+  /auth/register:
+    post:
+      tags: [Auth]
+      operationId: registerUser
+      summary: Регистрация посетителя
+      description: |
+        Публичная операция (api-specification §1.1). Создаёт учётную запись
+        посетителя; дальнейший доступ — по JWT (Bearer).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Посетитель зарегистрирован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPublic'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      operationId: loginUser
+      summary: Вход по e-mail и паролю
+      description: |
+        Публичная операция (api-specification §1.1). Возвращает пару
+        access- и refresh-токенов; роль пользователя определяет доступ
+        к закрытым операциям (visitor, support, admin).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Токены выданы
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPair'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      operationId: refreshToken
+      summary: Обновление access-токена
+      description: |
+        Обмен refresh-токена на новую пару токенов (api-specification §1.1).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '200':
+          description: Новая пара токенов
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenPair'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logoutUser
+      summary: Выход и отзыв refresh-токена
+      description: |
+        Отзывает refresh-токен текущего пользователя (api-specification §1.1).
+        Требуется авторизация Bearer.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '204':
+          description: Токен отозван, тело ответа пусто
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /ticket-types:
+    get:
+      tags: [Catalog]
+      operationId: listTicketTypes
+      summary: Список типов билетов
+      description: |
+        Доступна всем (api-specification §2). Каталог нужен посетителю до
+        создания заказа (FR-01, FR-02).
+      security: []
+      responses:
+        '200':
+          description: Активные типы билетов
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketTypeList'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /slots:
+    get:
+      tags: [Catalog]
+      operationId: listSlots
+      summary: Слоты на дату визита
+      description: |
+        Доступна всем (api-specification §2). Отдаёт слоты выбранной даты с
+        остатком мест (`remaining`); пустой список — штатное состояние
+        «на дату нет слотов» (FR-01).
+      security: []
+      parameters:
+        - name: date
+          in: query
+          required: true
+          description: Дата визита
+          schema:
+            type: string
+            format: date
+          example: '2026-11-15'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Слоты даты с остатком мест
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SlotList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /slots/{slotId}:
+    get:
+      tags: [Catalog]
+      operationId: getSlot
+      summary: Один временной слот
+      description: |
+        Доступна всем (api-specification §2). Детальная карточка слота с
+        вместимостью и остатком мест (FR-01).
+      security: []
+      parameters:
+        - name: slotId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Слот найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeSlot'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/slots:
+    post:
+      tags: [Catalog]
+      operationId: createSlot
+      summary: Создать временной слот
+      description: |
+        Только admin (api-specification §2). Администратор ведёт расписание
+        и вместимость слотов.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSlotRequest'
+      responses:
+        '201':
+          description: Слот создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeSlot'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /admin/slots/{slotId}:
+    patch:
+      tags: [Catalog]
+      operationId: updateSlot
+      summary: Изменить слот
+      description: |
+        Только admin (api-specification §2). Меняет вместимость или статус
+        слота.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: slotId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSlotRequest'
+      responses:
+        '200':
+          description: Слот обновлён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeSlot'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /admin/ticket-types:
+    post:
+      tags: [Catalog]
+      operationId: createTicketType
+      summary: Создать тип билета
+      description: |
+        Только admin (api-specification §2). Цена и категория типа билета
+        используются при расчёте суммы заказа на сервере (FR-02).
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTicketTypeRequest'
+      responses:
+        '201':
+          description: Тип билета создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /admin/ticket-types/{id}:
+    patch:
+      tags: [Catalog]
+      operationId: updateTicketType
+      summary: Изменить тип билета
+      description: |
+        Только admin (api-specification §2). Меняет цену или категорию
+        существующего типа билета.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTicketTypeRequest'
+      responses:
+        '200':
+          description: Тип билета обновлён
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /admin/orders:
+    get:
+      tags: [Orders]
+      operationId: listAdminOrders
+      summary: Все заказы для поддержки
+      description: |
+        Только support и admin (api-specification §3). Список заказов всех
+        посетителей с фильтром по статусу и периоду.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/OrderStatus'
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Страница заказов
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderList'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /tickets:
+    get:
+      tags: [Tickets]
+      operationId: listTickets
+      summary: Билеты заказа
+      description: |
+        Владелец заказа или support (api-specification §5). Электронные
+        билеты с QR-кодом появляются после успешной оплаты (FR-04).
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: orderId
+          in: query
+          required: true
+          description: Внутренний id заказа
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Билеты заказа
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TicketList'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /tickets/{ticketId}:
+    get:
+      tags: [Tickets]
+      operationId: getTicket
+      summary: Один билет
+      description: |
+        Владелец билета или support (api-specification §5). Карточка билета
+        со статусом и QR-кодом (FR-04).
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Билет найден
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /tickets/{ticketId}/pdf:
+    get:
+      tags: [Tickets]
+      operationId: getTicketPdf
+      summary: PDF-версия билета
+      description: |
+        Только владелец (api-specification §5). Отдаёт PDF-файл билета;
+        ссылка на файл действует ограниченное время (FR-04).
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: PDF-файл билета
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /admin/tickets/{ticketId}/reissue:
+    post:
+      tags: [Tickets]
+      operationId: reissueTicket
+      summary: Перевыпустить билет
+      description: |
+        Только support и admin (api-specification §5). Выдаёт новый билет
+        взамен утерянного или повреждённого (FR-04).
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: ticketId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReissueTicketRequest'
+      responses:
+        '201':
+          description: Новый билет выпущен
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /turnstile/validate:
+    post:
+      tags: [Access]
+      operationId: validateTicket
+      summary: Валидация QR-кода на турникете
+      description: |
+        Вызывается турникетом по mTLS и ключу турникета; JWT не используется
+        (api-specification §6, FR-06). Правила проверки — в `turnstiles.md`:
+        подпись QR-кода, статус билета, окно времени слота, однократность.
+        Успех — 200 и `decision: OPEN`, билет переходит в `used`.
+        Отказ — 409 и `decision: DENY` с машинным кодом в `reason`.
+        Направление `direction` передаётся строкой; значение `OUT` —
+        открытый вопрос §9 turnstiles.md и не фиксируется enum.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TurnstileValidateRequest'
+            examples:
+              entry:
+                value:
+                  qr: ZT1.1187.20261115.sig
+                  turnstileId: turnstile-01
+                  scannedAt: '2026-11-15T11:45:00+03:00'
+                  direction: IN
+      responses:
+        '200':
+          description: Доступ разрешён, билет использован
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TurnstileValidationResult'
+              examples:
+                open:
+                  value:
+                    decision: OPEN
+                    reason: null
+                    ticketId: 55012
+                    slot:
+                      id: 1187
+                      startAt: '2026-11-15T12:00:00+03:00'
+                      endAt: '2026-11-15T14:00:00+03:00'
+                    validUntil: '2026-11-15T12:30:00+03:00'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: Доступ запрещён; код причины — в поле reason
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TurnstileValidationResult'
+              examples:
+                tooEarly:
+                  value:
+                    decision: DENY
+                    reason: TOO_EARLY
+                    message: Вход открывается за 30 минут до начала слота
+                    ticketId: 55012
+                    slot:
+                      id: 1187
+                      startAt: '2026-11-15T12:00:00+03:00'
+                      endAt: '2026-11-15T14:00:00+03:00'
+
+  /admin/turnstile/events:
+    get:
+      tags: [Access]
+      operationId: listTurnstileEvents
+      summary: События турникетов за период
+      description: |
+        Только support и admin (api-specification §6). Журнал попыток входа,
+        включая события, накопленные турникетами в офлайн-режиме (FR-06).
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: from
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - name: to
+          in: query
+          required: false
+          schema:
+            type: string
+            format: date-time
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Список событий
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TurnstileEventList'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/turnstile/health:
+    get:
+      tags: [Access]
+      operationId: getTurnstileHealth
+      summary: Состояние турникетов
+      description: |
+        Только admin (api-specification §6). Онлайн-статус каждого турникета
+        и размер локальной очереди офлайн-событий (FR-06).
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Состояние всех турникетов
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TurnstileHealthList'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/analytics/summary:
+    get:
+      tags: [Analytics]
+      operationId: getAnalyticsSummary
+      summary: Сводка продаж за период
+      description: |
+        Только admin (api-specification §7, FR-07, UC-ADM-01). Период не
+        длиннее 12 месяцев; невалидный период — 400 `VALIDATION_ERROR`.
+        Данные берутся из аналитических витрин; `dataUpdatedAt` показывает
+        актуальность витрины.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: from
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: to
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: groupBy
+          in: query
+          required: false
+          description: Дополнительная группировка среза (например, по типу билета)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Агрегаты за период
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsSummary'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /admin/analytics/export:
+    post:
+      tags: [Analytics]
+      operationId: createAnalyticsExport
+      summary: Запуск выгрузки отчёта
+      description: |
+        Только admin (api-specification §7, FR-07). Выгрузка выполняется
+        асинхронно: операция возвращает 202 и `jobId`; готовый файл доступен
+        по `GET /admin/analytics/export/{jobId}` и дублируется письмом.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalyticsExportRequest'
+      responses:
+        '202':
+          description: Задача выгрузки принята
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportJob'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /admin/analytics/export/{jobId}:
+    get:
+      tags: [Analytics]
+      operationId: getAnalyticsExport
+      summary: Статус задачи выгрузки
+      description: |
+        Только admin (api-specification §7, FR-07). Когда задача завершена,
+        в ответе присутствует `fileUrl` готового файла.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Состояние задачи выгрузки
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExportJob'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /health/live:
+    get:
+      tags: [System]
+      operationId: getLiveness
+      summary: Живость процесса
+      description: |
+        Публичная служебная операция (api-specification §8, NFR-01).
+        200 означает, что процесс отвечает.
+      security: []
+      responses:
+        '200':
+          description: Процесс жив
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
+
+  /health/ready:
+    get:
+      tags: [System]
+      operationId: getReadiness
+      summary: Готовность к трафику
+      description: |
+        Публичная служебная операция (api-specification §8, NFR-01).
+        Проверяет зависимости: базу данных, Redis и брокер сообщений.
+        Недоступная зависимость — 503 с разбивкой по проверкам.
+      security: []
+      responses:
+        '200':
+          description: Все зависимости доступны
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessStatus'
+        '503':
+          description: Есть недоступная зависимость
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadinessStatus'
+
+  /metrics:
+    get:
+      tags: [System]
+      operationId: getMetrics
+      summary: Prometheus-метрики
+      description: |
+        Служебная операция (api-specification §8, NFR-01). Текстовый формат
+        Prometheus; доступ ограничивается сетевыми средствами наблюдаемости.
+      security: []
+      responses:
+        '200':
+          description: Метрики в текстовом формате Prometheus
+          content:
+            text/plain:
+              schema:
+                type: string
+
 components:
 
   securitySchemes:
@@ -1708,3 +2558,450 @@ components:
           type: object
           additionalProperties: true
           description: Дополнительные данные ошибки, например remaining, reason, errors
+
+    TokenPair:
+      type: object
+      required: [accessToken, refreshToken]
+      properties:
+        accessToken:
+          type: string
+          description: JWT доступа (Bearer)
+        refreshToken:
+          type: string
+          description: Токен обновления сессии
+        tokenType:
+          type: string
+          enum: [Bearer]
+          default: Bearer
+        expiresIn:
+          type: integer
+          description: Срок жизни access-токена в секундах
+
+    RegisterRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+          writeOnly: true
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          writeOnly: true
+
+    UserPublic:
+      type: object
+      required: [id, email, role]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+          format: email
+        role:
+          type: string
+          enum: [visitor, support, admin]
+
+    TicketType:
+      type: object
+      required: [id, code, name, price]
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+          example: adult
+        name:
+          type: string
+          example: Взрослый
+        category:
+          type: string
+          example: base
+        price:
+          $ref: '#/components/schemas/Money'
+        active:
+          type: boolean
+
+    TicketTypeList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TicketType'
+
+    CreateTicketTypeRequest:
+      type: object
+      required: [code, name, price]
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        category:
+          type: string
+        price:
+          $ref: '#/components/schemas/Money'
+        active:
+          type: boolean
+          default: true
+
+    UpdateTicketTypeRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        price:
+          $ref: '#/components/schemas/Money'
+        active:
+          type: boolean
+
+    TimeSlot:
+      type: object
+      required: [id, visitDate, startAt, endAt, capacity, remaining, status]
+      properties:
+        id:
+          type: integer
+        visitDate:
+          type: string
+          format: date
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        capacity:
+          type: integer
+          description: Вместимость слота
+        remaining:
+          type: integer
+          description: Свободные места (capacity минус booked)
+        status:
+          type: string
+          enum: [open, closed, sold_out]
+
+    SlotList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimeSlot'
+        nextCursor:
+          type: string
+          nullable: true
+
+    CreateSlotRequest:
+      type: object
+      required: [visitDate, startTime, endTime, capacity]
+      properties:
+        visitDate:
+          type: string
+          format: date
+        startTime:
+          type: string
+          example: '12:00:00'
+        endTime:
+          type: string
+          example: '14:00:00'
+        capacity:
+          type: integer
+          minimum: 1
+
+    UpdateSlotRequest:
+      type: object
+      properties:
+        capacity:
+          type: integer
+          minimum: 1
+        status:
+          type: string
+          enum: [open, closed, sold_out]
+
+    Ticket:
+      type: object
+      required: [id, orderId, slotId, ticketTypeId, status]
+      properties:
+        id:
+          type: integer
+        orderId:
+          type: integer
+        slotId:
+          type: integer
+        ticketTypeId:
+          type: integer
+        qrCode:
+          type: string
+          description: Содержимое QR-кода билета (версия ZT1, подпись Ed25519)
+        status:
+          type: string
+          enum: [issued, used, refunded, canceled]
+        issuedAt:
+          type: string
+          format: date-time
+        usedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    TicketList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Ticket'
+
+    ReissueTicketRequest:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+          example: Посетитель потерял письмо с билетом
+        email:
+          type: string
+          format: email
+          description: Необязательный адрес для повторной отправки
+
+    TurnstileValidateRequest:
+      type: object
+      required: [qr, turnstileId, scannedAt, direction]
+      properties:
+        qr:
+          type: string
+          description: Содержимое QR-кода билета
+        turnstileId:
+          type: string
+          example: turnstile-01
+        scannedAt:
+          type: string
+          format: date-time
+        direction:
+          type: string
+          example: IN
+          description: Направление прохода; значение OUT — открытый вопрос turnstiles.md §9
+
+    TurnstileValidationResult:
+      type: object
+      required: [decision]
+      properties:
+        decision:
+          type: string
+          enum: [OPEN, DENY]
+        reason:
+          type: string
+          nullable: true
+          enum: [null, INVALID_SIGNATURE, TICKET_NOT_FOUND, TICKET_NOT_ACTIVE, EXPIRED, TOO_EARLY, WRONG_SLOT, ALREADY_USED, TURNSTILE_NOT_ALLOWED]
+          description: Машинный код отказа (turnstiles.md §4), null при OPEN
+        message:
+          type: string
+          description: Текст для оператора или экрана турникета
+        ticketId:
+          type: integer
+          nullable: true
+        slot:
+          $ref: '#/components/schemas/SlotSummary'
+        validUntil:
+          type: string
+          format: date-time
+          nullable: true
+        usedAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    TurnstileEvent:
+      type: object
+      required: [id, turnstileId, occurredAt]
+      properties:
+        id:
+          type: integer
+        turnstileId:
+          type: string
+        ticketId:
+          type: integer
+          nullable: true
+        occurredAt:
+          type: string
+          format: date-time
+        offline:
+          type: boolean
+          description: Событие накоплено турникетом в офлайн-режиме
+
+    TurnstileEventList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TurnstileEvent'
+        nextCursor:
+          type: string
+          nullable: true
+
+    TurnstileHealthItem:
+      type: object
+      required: [turnstileId, status]
+      properties:
+        turnstileId:
+          type: string
+        status:
+          type: string
+          enum: [online, offline]
+        offlineQueueSize:
+          type: integer
+          description: Размер локальной очереди офлайн-событий
+
+    TurnstileHealthList:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/TurnstileHealthItem'
+
+    AnalyticsSummary:
+      type: object
+      required: [period, revenue, ticketsSold]
+      properties:
+        period:
+          type: object
+          required: [from, to]
+          properties:
+            from:
+              type: string
+              format: date
+            to:
+              type: string
+              format: date
+        revenue:
+          $ref: '#/components/schemas/Money'
+        ticketsSold:
+          type: integer
+        refunds:
+          type: object
+          properties:
+            count:
+              type: integer
+            amount:
+              $ref: '#/components/schemas/Money'
+        byTicketType:
+          type: array
+          items:
+            type: object
+            properties:
+              ticketTypeId:
+                type: integer
+              name:
+                type: string
+              count:
+                type: integer
+              revenue:
+                type: number
+        slotUtilization:
+          type: object
+          properties:
+            average:
+              type: number
+            topSlotId:
+              type: integer
+            worstSlotId:
+              type: integer
+        dataUpdatedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Момент последнего обновления аналитической витрины
+
+    AnalyticsExportRequest:
+      type: object
+      required: [from, to, format]
+      properties:
+        from:
+          type: string
+          format: date
+        to:
+          type: string
+          format: date
+        format:
+          type: string
+          enum: [xlsx, csv]
+
+    ExportJob:
+      type: object
+      required: [jobId, status, format]
+      properties:
+        jobId:
+          type: integer
+        status:
+          type: string
+          enum: [pending, processing, completed, failed]
+          description: Состояния задачи выгрузки (политика api-specification §7)
+        format:
+          type: string
+          enum: [xlsx, csv]
+        period:
+          type: object
+          properties:
+            from:
+              type: string
+              format: date
+            to:
+              type: string
+              format: date
+        fileUrl:
+          type: string
+          format: uri
+          nullable: true
+          description: Ссылка на готовый файл при статусе completed
+
+    HealthStatus:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+
+    ReadinessStatus:
+      type: object
+      required: [status, checks]
+      properties:
+        status:
+          type: string
+          enum: [ready, not_ready]
+        checks:
+          type: array
+          items:
+            type: object
+            required: [name, status]
+            properties:
+              name:
+                type: string
+                enum: [database, redis, broker]
+              status:
+                type: string
+                enum: [ok, error]
+              detail:
+                type: string
+                nullable: true
