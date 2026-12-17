@@ -2,12 +2,12 @@
 name: qa-deep-audit
 description: Аудит качества аналитических артефактов — покрытие сценариев тест-кейсами, граничные случаи, состояния empty/error/loading, обработка отказов интеграций и проверяемость критериев приёмки. Только чтение.
 license: MIT
-version: v1.0-aston
+version: v1.0
 updated: 2026-11-11
-project: aston-sa-portfolio
+project: sa-portfolio
 ---
 
-# QA Deep Audit (Aston)
+# QA Deep Audit
 
 Триггеры: «qa audit», «аудит тестирования», «проверь покрытие», «чего не хватает в тест-кейсах».
 

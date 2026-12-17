@@ -2,12 +2,12 @@
 name: release-check
 description: Проверяет готовность портфолио к коммиту и push — чистоту git, целостность документации, отсутствие секретов, формат сообщения и синхронизацию Obsidian.
 license: MIT
-version: v1.0-aston
+version: v1.0
 updated: 2026-11-11
-project: aston-sa-portfolio
+project: sa-portfolio
 ---
 
-# Проверка перед релизом (Aston)
+# Проверка перед релизом
 
 Триггеры: «готов ли к коммиту», «release check», «перед push», «можно показывать».
 
