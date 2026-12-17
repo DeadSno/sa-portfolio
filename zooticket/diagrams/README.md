@@ -19,6 +19,10 @@
 | ERD ZooTicket | ER, Crow's Foot | Логическая модель: сущности, атрибуты, логические типы, связи 1:M и M:M | [erd-zooticket.md](../../diagrams/erd-zooticket.md) · [SVG](../../diagrams/erd-zooticket.svg) |
 | Жизненный цикл билета | UML State Machine | Статусы билета и переходы: выпущен, использован, возвращён, аннулирован | [state-ticket-lifecycle.md](../../diagrams/state-ticket-lifecycle.md) |
 | Возврат билета онлайн | UML Activity | Поток возврата: проверка срока, заявка, решение поддержки, возврат средств | [activity-online-ticket-return.md](../../diagrams/activity-online-ticket-return.md) |
+| Варианты использования | UML Use Case | Акторы и существующие UC: посетитель — покупка (UC-OP-01), администратор — аналитика (UC-ADM-01) | [use-case-zooticket.md](../../diagrams/use-case-zooticket.md) |
+| Развёртывание | UML Deployment | Контейнеры и узлы: SPA, Gateway, Core 2+, PostgreSQL, Redis, брокер, воркеры, витрина | [deployment-zooticket.md](../../diagrams/deployment-zooticket.md) |
+| Аналитика продаж (UC-ADM-01) | UML Sequence | Запрос агрегатов, валидация периода, альтернативы 3а/5а/4б, выгрузка и аудит | [sequence-analytics.md](../../diagrams/sequence-analytics.md) |
+| Процессы P-01 и P-03 | BPMN 2.0 | Покупка и возврат билета: пулы, дорожки, шлюзы, исключения | [P-01-ticket-purchase.bpmn](../docs/03-processes/bpmn/P-01-ticket-purchase.bpmn) · [P-03-ticket-refund.bpmn](../docs/03-processes/bpmn/P-03-ticket-refund.bpmn) |
 
 ## 2. Диаграммы внутри документов
 
@@ -45,9 +49,9 @@
 
 ## 4. Что планируется добавить
 
-- [ ] Диаграмма последовательности для UC-ADM-01 (запрос аналитики).
-- [ ] Диаграмма развёртывания (контейнеры, Redis, брокер, воркеры).
-- [ ] BPMN-исходники (`.bpmn`) для P-01 и P-03 в отдельном файле.
+- [x] Диаграмма последовательности для UC-ADM-01 (запрос аналитики) — [sequence-analytics.md](../../diagrams/sequence-analytics.md).
+- [x] Диаграмма развёртывания (контейнеры, Redis, брокер, воркеры) — [deployment-zooticket.md](../../diagrams/deployment-zooticket.md).
+- [x] BPMN-исходники (`.bpmn`) для P-01 и P-03 в отдельном файле — [P-01-ticket-purchase.bpmn](../docs/03-processes/bpmn/P-01-ticket-purchase.bpmn), [P-03-ticket-refund.bpmn](../docs/03-processes/bpmn/P-03-ticket-refund.bpmn).
 
 ## Связанные документы
 

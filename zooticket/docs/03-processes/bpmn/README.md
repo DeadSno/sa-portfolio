@@ -71,6 +71,8 @@ flowchart TD
     B9 --> D1
 ```
 
+BPMN-исходник процесса: [P-01-ticket-purchase.bpmn](P-01-ticket-purchase.bpmn).
+
 Пошаговое описание и альтернативные потоки — в
 [UC-OP-01](../../02-use-cases/UC-OP-01-purchase-ticket.md). События процесса:
 `OrderCreated`, `OrderPaid`, `TicketIssued`, `ReservationExpired`.
@@ -110,6 +112,8 @@ flowchart TD
     P1 --> Z4["Поставить событие RefundProcessed в outbox"]
     Z4 --> N1["Уведомить посетителя о возврате"]
 ```
+
+BPMN-исходник процесса: [P-03-ticket-refund.bpmn](P-03-ticket-refund.bpmn).
 
 Юридическое правило: возврат до 24 часов — полный, менее 24 часов — по решению
 администрации. Правило хранится как настройка, а не как код, чтобы менять его

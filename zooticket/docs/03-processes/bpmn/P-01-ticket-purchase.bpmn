@@ -1,0 +1,176 @@
+<?xml version='1.0' encoding='utf-8'?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" id="P01_defs" targetNamespace="http://zooticket.local/bpmn">
+  <collaboration id="P01_collab">
+    <participant id="Pool_Visitor" name="Посетитель" processRef="P01" />
+    <participant id="Pool_ZooTicket" name="ZooTicket" processRef="P01" />
+    <participant id="Pool_PayGateway" name="Платёжный шлюз" processRef="P01" />
+    <participant id="Pool_Notification" name="Сервис уведомлений" processRef="P01" />
+    <messageFlow id="P01_mf1" sourceRef="A4" targetRef="B1" name="запрос покупки" />
+    <messageFlow id="P01_mf2" sourceRef="A9" targetRef="C1" name="данные карты (страница шлюза)" />
+    <messageFlow id="P01_mf3" sourceRef="B2" targetRef="A2" name="остаток / другой слот" />
+    <messageFlow id="P01_mf4" sourceRef="B5" targetRef="C1" name="инициировать платёж" />
+    <messageFlow id="P01_mf5" sourceRef="C2" targetRef="B6" name="результат платежа / webhook" />
+    <messageFlow id="P01_mf6" sourceRef="B7" targetRef="A4" name="повторить оплату" />
+    <messageFlow id="P01_mf7" sourceRef="B9" targetRef="D1" name="TicketIssued" />
+    <messageFlow id="P01_mf8" sourceRef="D2" targetRef="A10" name="письмо с билетом" />
+  </collaboration>
+  <process id="P01" name="P-01. Покупка билета онлайн" isExecutable="true">
+    <laneSet id="P01_laneset">
+      <lane id="Lane_Visitor" name="Посетитель">
+        <flowNodeRef>V_start</flowNodeRef>
+        <flowNodeRef>A1</flowNodeRef>
+        <flowNodeRef>A2</flowNodeRef>
+        <flowNodeRef>A3</flowNodeRef>
+        <flowNodeRef>A4</flowNodeRef>
+        <flowNodeRef>A9</flowNodeRef>
+        <flowNodeRef>A10</flowNodeRef>
+        <flowNodeRef>V_end</flowNodeRef>
+      </lane>
+      <lane id="Lane_System" name="Система ZooTicket">
+        <flowNodeRef>B1</flowNodeRef>
+        <flowNodeRef>G1</flowNodeRef>
+        <flowNodeRef>B2</flowNodeRef>
+        <flowNodeRef>B3</flowNodeRef>
+        <flowNodeRef>B4</flowNodeRef>
+        <flowNodeRef>B5</flowNodeRef>
+        <flowNodeRef>B6</flowNodeRef>
+        <flowNodeRef>G2</flowNodeRef>
+        <flowNodeRef>B7</flowNodeRef>
+        <flowNodeRef>B8</flowNodeRef>
+        <flowNodeRef>B9</flowNodeRef>
+      </lane>
+      <lane id="Lane_PayGateway" name="Платёжный шлюз">
+        <flowNodeRef>C1</flowNodeRef>
+        <flowNodeRef>C2</flowNodeRef>
+      </lane>
+      <lane id="Lane_Notification" name="Уведомления">
+        <flowNodeRef>D1</flowNodeRef>
+        <flowNodeRef>D2</flowNodeRef>
+      </lane>
+    </laneSet>
+    <startEvent id="V_start" name="Начать покупку" />
+    <task id="A1" name="Открыть каталог слотов" />
+    <task id="A2" name="Выбрать дату и слот" />
+    <task id="A3" name="Выбрать тип и количество билетов" />
+    <task id="A4" name="Нажать «Оплатить онлайн»" />
+    <task id="A9" name="Ввести данные карты на странице шлюза" />
+    <task id="A10" name="Получить билет на e-mail" />
+    <endEvent id="V_end" name="Билет получен" />
+    <task id="B1" name="Проверить доступность ёмкости" />
+    <exclusiveGateway id="G1" name="Ёмкость достаточна?" />
+    <task id="B2" name="Сообщить остаток, предложить другой слот" />
+    <task id="B3" name="Зарезервировать слот и билеты на 15 минут" />
+    <task id="B4" name="Создать заказ «Ожидает оплаты»" />
+    <task id="B5" name="Инициировать платёж (idempotency key)" />
+    <task id="B6" name="Ожидать результат платежа" />
+    <exclusiveGateway id="G2" name="Платёж успешен?" />
+    <task id="B7" name="Отменить заказ, снять резерв" />
+    <task id="B8" name="Зафиксировать заказ «Оплачен», выпустить билет с QR" />
+    <sendTask id="B9" name="Событие TicketIssued в outbox" />
+    <task id="C1" name="Провести платёж" />
+    <task id="C2" name="Вернуть результат / webhook" />
+    <task id="D1" name="Сформировать письмо с билетом" />
+    <sendTask id="D2" name="Отправить; при ошибке retry, затем DLQ" />
+    <sequenceFlow id="P01_sf1" sourceRef="V_start" targetRef="A1" />
+    <sequenceFlow id="P01_sf2" sourceRef="A1" targetRef="A2" />
+    <sequenceFlow id="P01_sf3" sourceRef="A2" targetRef="A3" />
+    <sequenceFlow id="P01_sf4" sourceRef="A3" targetRef="A4" />
+    <sequenceFlow id="P01_sf5" sourceRef="B1" targetRef="G1" />
+    <sequenceFlow id="P01_sf6" sourceRef="G1" targetRef="B3" name="Да" />
+    <sequenceFlow id="P01_sf7" sourceRef="G1" targetRef="B2" name="Нет" />
+    <sequenceFlow id="P01_sf8" sourceRef="B3" targetRef="B4" />
+    <sequenceFlow id="P01_sf9" sourceRef="B4" targetRef="B5" />
+    <sequenceFlow id="P01_sf10" sourceRef="B5" targetRef="B6" />
+    <sequenceFlow id="P01_sf11" sourceRef="G2" targetRef="B8" name="Да" />
+    <sequenceFlow id="P01_sf12" sourceRef="G2" targetRef="B7" name="Нет" />
+    <sequenceFlow id="P01_sf13" sourceRef="B8" targetRef="B9" />
+    <sequenceFlow id="P01_sf14" sourceRef="A10" targetRef="V_end" />
+    <sequenceFlow id="P01_sf15" sourceRef="C1" targetRef="C2" />
+    <sequenceFlow id="P01_sf16" sourceRef="D1" targetRef="D2" />
+  </process>
+  <bpmndi:BPMNDiagram id="P01_di">
+    <bpmndi:BPMNPlane id="P01_plane" bpmnElement="P01">
+      <bpmndi:BPMNShape id="Lane_Visitor_di" bpmnElement="Lane_Visitor">
+        <dc:Bounds x="60" y="60" width="2980" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System_di" bpmnElement="Lane_System">
+        <dc:Bounds x="60" y="220" width="2980" height="300" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_PayGateway_di" bpmnElement="Lane_PayGateway">
+        <dc:Bounds x="60" y="540" width="2980" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Notification_di" bpmnElement="Lane_Notification">
+        <dc:Bounds x="60" y="700" width="2980" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="V_start_di" bpmnElement="V_start">
+        <dc:Bounds x="157" y="112" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A1_di" bpmnElement="A1">
+        <dc:Bounds x="300" y="90" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A2_di" bpmnElement="A2">
+        <dc:Bounds x="500" y="90" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A3_di" bpmnElement="A3">
+        <dc:Bounds x="700" y="90" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A4_di" bpmnElement="A4">
+        <dc:Bounds x="900" y="90" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A9_di" bpmnElement="A9">
+        <dc:Bounds x="1300" y="90" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A10_di" bpmnElement="A10">
+        <dc:Bounds x="1700" y="90" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="V_end_di" bpmnElement="V_end">
+        <dc:Bounds x="1957" y="112" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B1_di" bpmnElement="B1">
+        <dc:Bounds x="1100" y="270" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G1_di" bpmnElement="G1">
+        <dc:Bounds x="1350" y="285" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B2_di" bpmnElement="B2">
+        <dc:Bounds x="1300" y="400" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B3_di" bpmnElement="B3">
+        <dc:Bounds x="1500" y="270" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B4_di" bpmnElement="B4">
+        <dc:Bounds x="1700" y="270" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B5_di" bpmnElement="B5">
+        <dc:Bounds x="1900" y="270" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B6_di" bpmnElement="B6">
+        <dc:Bounds x="2100" y="270" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G2_di" bpmnElement="G2">
+        <dc:Bounds x="2350" y="285" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B7_di" bpmnElement="B7">
+        <dc:Bounds x="2300" y="400" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B8_di" bpmnElement="B8">
+        <dc:Bounds x="2500" y="270" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="B9_di" bpmnElement="B9">
+        <dc:Bounds x="2700" y="270" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C1_di" bpmnElement="C1">
+        <dc:Bounds x="2100" y="570" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="C2_di" bpmnElement="C2">
+        <dc:Bounds x="2300" y="570" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="D1_di" bpmnElement="D1">
+        <dc:Bounds x="2700" y="730" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="D2_di" bpmnElement="D2">
+        <dc:Bounds x="2900" y="730" width="150" height="80" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

@@ -1,0 +1,143 @@
+<?xml version='1.0' encoding='utf-8'?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" id="P03_defs" targetNamespace="http://zooticket.local/bpmn">
+  <collaboration id="P03_collab">
+    <participant id="Pool_Visitor3" name="Посетитель" processRef="P03" />
+    <participant id="Pool_ZooTicket3" name="ZooTicket" processRef="P03" />
+    <participant id="Pool_PayGateway3" name="Платёжный шлюз" processRef="P03" />
+    <participant id="Pool_Notification3" name="Сервис уведомлений" processRef="P03" />
+    <messageFlow id="P03_mf1" sourceRef="A1_3" targetRef="Z1" name="запрос возврата" />
+    <messageFlow id="P03_mf2" sourceRef="Z2" targetRef="S1" name="заявка на рассмотрение" />
+    <messageFlow id="P03_mf3" sourceRef="S1" targetRef="G2_3" name="решение поддержки" />
+    <messageFlow id="P03_mf4" sourceRef="Z3" targetRef="P1_3" name="возврат средств" />
+    <messageFlow id="P03_mf5" sourceRef="P2_3" targetRef="Z4" name="результат возврата" />
+    <messageFlow id="P03_mf6" sourceRef="Z4" targetRef="N1" name="RefundProcessed" />
+    <messageFlow id="P03_mf7" sourceRef="N1" targetRef="A2_3" name="уведомление о возврате" />
+  </collaboration>
+  <process id="P03" name="P-03. Возврат билета" isExecutable="true">
+    <laneSet id="P03_laneset">
+      <lane id="Lane_Visitor3" name="Посетитель">
+        <flowNodeRef>V_start3</flowNodeRef>
+        <flowNodeRef>A1_3</flowNodeRef>
+        <flowNodeRef>A2_3</flowNodeRef>
+        <flowNodeRef>V_end3</flowNodeRef>
+      </lane>
+      <lane id="Lane_System3" name="Система ZooTicket">
+        <flowNodeRef>Z1</flowNodeRef>
+        <flowNodeRef>G1_3</flowNodeRef>
+        <flowNodeRef>E1</flowNodeRef>
+        <flowNodeRef>Z2</flowNodeRef>
+        <flowNodeRef>Z3</flowNodeRef>
+        <flowNodeRef>Z4</flowNodeRef>
+        <flowNodeRef>Z_end</flowNodeRef>
+      </lane>
+      <lane id="Lane_Support3" name="Служба поддержки">
+        <flowNodeRef>S1</flowNodeRef>
+        <flowNodeRef>G2_3</flowNodeRef>
+        <flowNodeRef>E2</flowNodeRef>
+      </lane>
+      <lane id="Lane_PayGateway3" name="Платёжный шлюз">
+        <flowNodeRef>P1_3</flowNodeRef>
+        <flowNodeRef>P2_3</flowNodeRef>
+      </lane>
+      <lane id="Lane_Notification3" name="Уведомления">
+        <flowNodeRef>N1</flowNodeRef>
+      </lane>
+    </laneSet>
+    <startEvent id="V_start3" name="Возврат нужен" />
+    <task id="A1_3" name="Запросить возврат" />
+    <task id="A2_3" name="Получить уведомление о возврате" />
+    <endEvent id="V_end3" name="Завершено" />
+    <task id="Z1" name="Проверить срок: не позднее 24 ч до слота" />
+    <exclusiveGateway id="G1_3" name="Срок соблюдён?" />
+    <endEvent id="E1" name="Отказ: возврат недоступен" />
+    <task id="Z2" name="Создать заявку на возврат" />
+    <task id="Z3" name="Аннулировать билет, освободить ёмкость слота" />
+    <sendTask id="Z4" name="Событие RefundProcessed в outbox" />
+    <endEvent id="Z_end" name="Возврат обработан" />
+    <task id="S1" name="Рассмотреть заявку на возврат" />
+    <exclusiveGateway id="G2_3" name="Заявка одобрена?" />
+    <endEvent id="E2" name="Отказ с указанием причины" />
+    <task id="P1_3" name="Инициировать возврат средств" />
+    <task id="P2_3" name="Вернуть результат возврата" />
+    <sendTask id="N1" name="Уведомить посетителя о возврате" />
+    <sequenceFlow id="P03_sf1" sourceRef="V_start3" targetRef="A1_3" />
+    <sequenceFlow id="P03_sf2" sourceRef="Z1" targetRef="G1_3" />
+    <sequenceFlow id="P03_sf3" sourceRef="G1_3" targetRef="Z2" name="Да" />
+    <sequenceFlow id="P03_sf4" sourceRef="G1_3" targetRef="E1" name="Нет" />
+    <sequenceFlow id="P03_sf5" sourceRef="G2_3" targetRef="Z3" name="Да" />
+    <sequenceFlow id="P03_sf6" sourceRef="G2_3" targetRef="E2" name="Нет" />
+    <sequenceFlow id="P03_sf7" sourceRef="Z4" targetRef="Z_end" />
+    <sequenceFlow id="P03_sf8" sourceRef="P1_3" targetRef="P2_3" />
+    <sequenceFlow id="P03_sf9" sourceRef="A2_3" targetRef="V_end3" />
+  </process>
+  <bpmndi:BPMNDiagram id="P03_di">
+    <bpmndi:BPMNPlane id="P03_plane" bpmnElement="P03">
+      <bpmndi:BPMNShape id="Lane_Visitor3_di" bpmnElement="Lane_Visitor3">
+        <dc:Bounds x="60" y="60" width="2980" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_System3_di" bpmnElement="Lane_System3">
+        <dc:Bounds x="60" y="220" width="2980" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Support3_di" bpmnElement="Lane_Support3">
+        <dc:Bounds x="60" y="460" width="2980" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_PayGateway3_di" bpmnElement="Lane_PayGateway3">
+        <dc:Bounds x="60" y="700" width="2980" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Notification3_di" bpmnElement="Lane_Notification3">
+        <dc:Bounds x="60" y="860" width="2980" height="140" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="V_start3_di" bpmnElement="V_start3">
+        <dc:Bounds x="157" y="112" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A1_3_di" bpmnElement="A1_3">
+        <dc:Bounds x="300" y="90" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="A2_3_di" bpmnElement="A2_3">
+        <dc:Bounds x="1900" y="90" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="V_end3_di" bpmnElement="V_end3">
+        <dc:Bounds x="2157" y="112" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Z1_di" bpmnElement="Z1">
+        <dc:Bounds x="500" y="250" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G1_3_di" bpmnElement="G1_3">
+        <dc:Bounds x="750" y="265" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E1_di" bpmnElement="E1">
+        <dc:Bounds x="757" y="372" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Z2_di" bpmnElement="Z2">
+        <dc:Bounds x="900" y="250" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Z3_di" bpmnElement="Z3">
+        <dc:Bounds x="1300" y="250" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Z4_di" bpmnElement="Z4">
+        <dc:Bounds x="1700" y="250" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Z_end_di" bpmnElement="Z_end">
+        <dc:Bounds x="1957" y="272" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="S1_di" bpmnElement="S1">
+        <dc:Bounds x="1100" y="490" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="G2_3_di" bpmnElement="G2_3">
+        <dc:Bounds x="1350" y="505" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="E2_di" bpmnElement="E2">
+        <dc:Bounds x="1357" y="612" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P1_3_di" bpmnElement="P1_3">
+        <dc:Bounds x="1500" y="730" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="P2_3_di" bpmnElement="P2_3">
+        <dc:Bounds x="1700" y="730" width="150" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="N1_di" bpmnElement="N1">
+        <dc:Bounds x="1900" y="890" width="150" height="80" />
+      </bpmndi:BPMNShape>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>
