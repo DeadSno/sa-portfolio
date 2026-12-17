@@ -1,152 +1,152 @@
 openapi: 3.0.3
 
 info:
-  title: ZooTicket тАФ API ╨┐╨╛╨║╤Г╨┐╨║╨╕ ╨╕ ╨╛╨┐╨╗╨░╤В╤Л ╨▒╨╕╨╗╨╡╤В╨╛╨▓
+  title: ZooTicket — API покупки и оплаты билетов
   version: 0.1.0
   description: |
-    ╨Ъ╨╛╨╜╤В╤А╨░╨║╤В HTTP API ZooTicket ╨▓ ╤З╨░╤Б╤В╨╕ ╨┐╨╛╨║╤Г╨┐╨║╨╕ ╨╕ ╨╛╨┐╨╗╨░╤В╤Л ╨▒╨╕╨╗╨╡╤В╨╛╨▓: ╨╖╨░╨║╨░╨╖╤Л,
-    ╨┐╨╗╨░╤В╨╡╨╢╨╕, ╨▓╨╛╨╖╨▓╤А╨░╤В╤Л ╨╕ ╨┐╤А╨╕╤С╨╝ ╤Б╨╛╨▒╤Л╤В╨╕╨╣ ╨┐╨╗╨░╤В╤С╨╢╨╜╨╛╨│╨╛ ╤И╨╗╤О╨╖╨░.
+    Контракт HTTP API ZooTicket в части покупки и оплаты билетов: заказы,
+    платежи, возвраты и приём событий платёжного шлюза.
 
-    ╨Ъ╨╛╨╜╤В╤А╨░╨║╤В ╨╛╨┐╨╕╤Б╤Л╨▓╨░╨╡╤В ╤В╤А╨╕ ╨▓╨╖╨░╨╕╨╝╨╛╨┤╨╡╨╣╤Б╤В╨▓╨╕╤П:
+    Контракт описывает три взаимодействия:
 
-    1. **╨Ъ╨╗╨╕╨╡╨╜╤В╤Б╨║╨╕╨╣ API** тАФ ╨▒╤А╨░╤Г╨╖╨╡╤А ╨┐╨╛╤Б╨╡╤В╨╕╤В╨╡╨╗╤П ╨╕ ╨╝╨╛╨▒╨╕╨╗╤М╨╜╨╛╨╡ ╨┐╤А╨╕╨╗╨╛╨╢╨╡╨╜╨╕╨╡ ╨▓╤Л╨╖╤Л╨▓╨░╤О╤В
-       ╨╛╨┐╨╡╤А╨░╤Ж╨╕╨╕ ╨╖╨░╨║╨░╨╖╨╛╨▓, ╨┐╨╗╨░╤В╨╡╨╢╨╡╨╣ ╨╕ ╨▓╨╛╨╖╨▓╤А╨░╤В╨╛╨▓.
-    2. **Webhook ╤И╨╗╤О╨╖╨░** тАФ ╨┐╨╗╨░╤В╤С╨╢╨╜╤Л╨╣ ╤И╨╗╤О╨╖ ╨┐╤А╨╕╤Б╤Л╨╗╨░╨╡╤В ╤Б╨╛╨▒╤Л╤В╨╕╤П `payment.*` ╨╕
-       `refund.*` ╤Б HMAC-╨┐╨╛╨┤╨┐╨╕╤Б╤М╤О; ╤Н╤В╨╛ ╨╡╨┤╨╕╨╜╤Б╤В╨▓╨╡╨╜╨╜╤Л╨╣ ╨╕╤Б╤В╨╛╤З╨╜╨╕╨║ ╨╕╤Б╤В╨╕╨╜╤Л ╨╛ ╤Б╤В╨░╤В╤Г╤Б╨╡
-       ╨┐╨╗╨░╤В╨╡╨╢╨░.
-    3. **╨Ш╤Б╤Е╨╛╨┤╤П╤Й╨╕╨╣ ╨▓╤Л╨╖╨╛╨▓ ╤И╨╗╤О╨╖╨░** тАФ ╨╝╨╛╨┤╤Г╨╗╤М Payments ╤Б╨╛╨╖╨┤╨░╤С╤В ╨┐╨╗╨░╤В╤С╨╢ ╨╕ ╨▓╨╛╨╖╨▓╤А╨░╤В ╨╜╨░
-       ╤Б╤В╨╛╤А╨╛╨╜╨╡ ╨┐╤А╨╛╨▓╨░╨╣╨┤╨╡╤А╨░; ╤Б╨┐╨╡╤Ж╨╕╤Д╨╕╨║╨░╤Ж╨╕╤П ╨┐╤А╨╛╨▓╨░╨╣╨┤╨╡╤А╨░ ╨▓ ╤Н╤В╨╛╤В ╤Д╨░╨╣╨╗ ╨╜╨╡ ╨▓╤Е╨╛╨┤╨╕╤В,
-       ╨┐╤А╨░╨▓╨╕╨╗╨░ ╨▓╤Л╨╖╨╛╨▓╨░ ╨╖╨░╤Д╨╕╨║╤Б╨╕╤А╨╛╨▓╨░╨╜╤Л ╨▓ `payment-gateway.md`.
+    1. **Клиентский API** — браузер посетителя и мобильное приложение вызывают
+       операции заказов, платежей и возвратов.
+    2. **Webhook шлюза** — платёжный шлюз присылает события `payment.*` и
+       `refund.*` с HMAC-подписью; это единственный источник истины о статусе
+       платежа.
+    3. **Исходящий вызов шлюза** — модуль Payments создаёт платёж и возврат на
+       стороне провайдера; спецификация провайдера в этот файл не входит,
+       правила вызова зафиксированы в `payment-gateway.md`.
 
-    ╨Ъ╨╛╨╜╤В╤А╨░╨║╤В-╨┐╨╡╤А╨▓╤Л╨╣ ╨┐╨╛╨┤╤Е╨╛╨┤: ╤Д╨░╨╣╨╗ тАФ ╨╡╨┤╨╕╨╜╤Л╨╣ ╨╕╤Б╤В╨╛╤З╨╜╨╕╨║ ╨┐╤А╨░╨▓╨┤╤Л ╨┤╨╗╤П ╤Д╤А╨╛╨╜╤В╨╡╨╜╨┤╨░,
-    ╨▒╤Н╨║╨╡╨╜╨┤╨░ ╨╕ ╤В╨╡╤Б╤В-╨║╨╡╨╣╤Б╨╛╨▓. ╨С╨╕╨╖╨╜╨╡╤Б-╨┐╤А╨░╨▓╨╕╨╗╨░, ╨╢╨╕╨╖╨╜╨╡╨╜╨╜╤Л╨╡ ╤Ж╨╕╨║╨╗╤Л ╤Б╤В╨░╤В╤Г╤Б╨╛╨▓ ╨╕ ╤Б╤Ж╨╡╨╜╨░╤А╨╕╨╕
-    ╨┐╤А╨╕╤С╨╝╨║╨╕ тАФ ╨▓ `payments-api.md`; ╨╛╨▒╤Й╨╕╨╡ ╤Б╨╛╨│╨╗╨░╤И╨╡╨╜╨╕╤П API тАФ ╨▓
+    Контракт-первый подход: файл — единый источник правды для фронтенда,
+    бэкенда и тест-кейсов. Бизнес-правила, жизненные циклы статусов и сценарии
+    приёмки — в `payments-api.md`; общие соглашения API — в
     `api-specification.md`.
 
-    ╨Ф╨░╨╜╨╜╤Л╨╡ ╨▒╨░╨╜╨║╨╛╨▓╤Б╨║╨╕╤Е ╨║╨░╤А╤В ╤З╨╡╤А╨╡╨╖ API ZooTicket ╨╜╨╡ ╨┐╤А╨╛╤Е╨╛╨┤╤П╤В: ╨╛╨┐╨╗╨░╤В╨░ ╨▓╤Л╨┐╨╛╨╗╨╜╤П╨╡╤В╤Б╤П
-    ╨╜╨░ hosted-╤Б╤В╤А╨░╨╜╨╕╤Ж╨╡ ╤И╨╗╤О╨╖╨░, ╨┐╨╛╤Н╤В╨╛╨╝╤Г ╨║╨░╤А╤В╨╛╤З╨╜╤Л╨╡ ╨┐╨╛╨╗╤П ╨▓ ╨║╨╛╨╜╤В╤А╨░╨║╤В╨╡ ╨╛╤В╤Б╤Г╤В╤Б╤В╨▓╤Г╤О╤В.
+    Данные банковских карт через API ZooTicket не проходят: оплата выполняется
+    на hosted-странице шлюза, поэтому карточные поля в контракте отсутствуют.
   contact:
-    name: ╨Я╨╡╤А╨╡╤И╨╕╨▓╨░╨╗╨╛╨▓ ╨Т╨╗╨░╨┤╨╕╤Б╨╗╨░╨▓
+    name: Перешивалов Владислав
   license:
-    name: ╨г╤З╨╡╨▒╨╜╤Л╨╣ ╨┐╤А╨╛╨╡╨║╤В
+    name: Учебный проект
   x-integration-card:
-    name: ╨Я╨╛╨║╤Г╨┐╨║╨░ ╨╕ ╨╛╨┐╨╗╨░╤В╨░ ╨▒╨╕╨╗╨╡╤В╨╛╨▓
-    goal: ╨Ф╨╛╨▓╨╡╤Б╤В╨╕ ╨╖╨░╨║╨░╨╖ ╨╛╤В ╨▓╤Л╨▒╨╛╤А╨░ ╤Б╨╗╨╛╤В╨░ ╨┤╨╛ ╨╛╨┐╨╗╨░╤З╨╡╨╜╨╜╨╛╨│╨╛ ╨╖╨░╨║╨░╨╖╨░ ╤Б ╤Н╨╗╨╡╨║╤В╤А╨╛╨╜╨╜╤Л╨╝╨╕ ╨▒╨╕╨╗╨╡╤В╨░╨╝╨╕ ╨╕ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨░╤В╤М ╨▓╨╛╨╖╨▓╤А╨░╤В ╤Б╤А╨╡╨┤╤Б╤В╨▓
+    name: Покупка и оплата билетов
+    goal: Довести заказ от выбора слота до оплаченного заказа с электронными билетами и поддержать возврат средств
     participants:
-      - ZooTicket тАФ ╨▓╨╡╨▒-╨┐╤А╨╕╨╗╨╛╨╢╨╡╨╜╨╕╨╡ ╨╕ ╨╝╨╛╨┤╤Г╨╗╤М Payments
-      - ╨Я╨╗╨░╤В╤С╨╢╨╜╤Л╨╣ ╤И╨╗╤О╨╖ (╨║╨░╤А╤В╤Л, Apple Pay, ╨б╨С╨Я)
-      - ╨Я╨╛╤Б╨╡╤В╨╕╤В╨╡╨╗╤М ╨╕ ╤Б╨╛╤В╤А╤Г╨┤╨╜╨╕╨║ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨╕
+      - ZooTicket — веб-приложение и модуль Payments
+      - Платёжный шлюз (карты, Apple Pay, СБП)
+      - Посетитель и сотрудник поддержки
     dataOwner:
-      - ╨Я╨╗╨░╤В╤С╨╢╨╜╤Л╨╣ ╤И╨╗╤О╨╖ тАФ ╤Б╤В╨░╤В╤Г╤Б ╨┐╨╗╨░╤В╨╡╨╢╨░, ╤Д╨░╨║╤В ╨▓╨╛╨╖╨▓╤А╨░╤В╨░, ╤Д╨╕╤Б╨║╨░╨╗╤М╨╜╤Л╨╣ ╤З╨╡╨║
-      - ZooTicket тАФ ╨╖╨░╨║╨░╨╖, ╤Б╨╛╤Б╤В╨░╨▓ ╨▒╨╕╨╗╨╡╤В╨╛╨▓, ╤А╨╡╨╖╨╡╤А╨▓ ╤С╨╝╨║╨╛╤Б╤В╨╕, ╤Б╤В╨░╤В╤Г╤Б ╨╖╨░╤П╨▓╨║╨╕ ╨╜╨░ ╨▓╨╛╨╖╨▓╤А╨░╤В
-    initiator: ╨Ъ╨╗╨╕╨╡╨╜╤В ╨╕╨╗╨╕ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨░ ╨╕╨╜╨╕╤Ж╨╕╨╕╤А╤Г╤О╤В ╨╛╨┐╨╡╤А╨░╤Ж╨╕╤О, ╨╝╨╛╨┤╤Г╨╗╤М Payments ╨▓╤Л╨╖╤Л╨▓╨░╨╡╤В ╤И╨╗╤О╨╖, ╤И╨╗╤О╨╖ ╨┐╤А╨╕╤Б╤Л╨╗╨░╨╡╤В webhook
-    direction: ╨б╨╕╨╜╤Е╤А╨╛╨╜╨╜╤Л╨╣ ╨╖╨░╨┐╤А╨╛╤Б-╨╛╤В╨▓╨╡╤В ╨┤╨╗╤П ╨║╨╗╨╕╨╡╨╜╤В╤Б╨║╨╛╨│╨╛ API, ╨░╤Б╨╕╨╜╤Е╤А╨╛╨╜╨╜╤Л╨╣ webhook ╨╛╤В ╤И╨╗╤О╨╖╨░, ╨╕╤Б╤Е╨╛╨┤╤П╤Й╨╕╨╡ HTTPS-╨▓╤Л╨╖╨╛╨▓╤Л ╨║ ╤И╨╗╤О╨╖╤Г
-    trigger: ╨Э╨░╨╢╨░╤В╨╕╨╡ ┬л╨Ю╨┐╨╗╨░╤В╨╕╤В╤М┬╗ ╨╜╨░ ╤Б╤В╤А╨░╨╜╨╕╤Ж╨╡ ╨╖╨░╨║╨░╨╖╨░, ╤А╨╡╤И╨╡╨╜╨╕╨╡ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨╕ ╨┐╨╛ ╨▓╨╛╨╖╨▓╤А╨░╤В╤Г, ╤Б╨╛╨▒╤Л╤В╨╕╨╡ ╤И╨╗╤О╨╖╨░
-    protocol: HTTPS REST, JSON; webhook тАФ POST JSON ╤Б HMAC-╨┐╨╛╨┤╨┐╨╕╤Б╤М╤О
-    authentication: JWT ╨┤╨╗╤П ╨┐╨╛╤Б╨╡╤В╨╕╤В╨╡╨╗╤П ╨╕ ╤Б╨╛╤В╤А╤Г╨┤╨╜╨╕╨║╨░, X-Order-Token ╨┤╨╗╤П ╨│╨╛╤Б╤В╨╡╨▓╨╛╨│╨╛ ╨╖╨░╨║╨░╨╖╨░, HMAC-SHA256 ╨┤╨╗╤П webhook, mTLS ╨╕ ╨║╨╗╤О╤З ╨┤╨╗╤П ╨╕╤Б╤Е╨╛╨┤╤П╤Й╨╕╤Е ╨▓╤Л╨╖╨╛╨▓╨╛╨▓ ╤И╨╗╤О╨╖╨░
-    authorization: visitor тАФ ╤Б╨▓╨╛╨╕ ╨╖╨░╨║╨░╨╖╤Л; support тАФ ╨╖╨░╨║╨░╨╖╤Л ╨╕ ╨▓╨╛╨╖╨▓╤А╨░╤В╤Л ╨▓╤Б╨╡╤Е ╨┐╨╛╤Б╨╡╤В╨╕╤В╨╡╨╗╨╡╨╣; admin тАФ ╨╜╨░╤Б╤В╤А╨╛╨╣╨║╨╕ ╨╕ ╨░╨╜╨░╨╗╨╕╤В╨╕╨║╨░; ╤И╨╗╤О╨╖ тАФ ╤В╨╛╨╗╤М╨║╨╛ webhook
-    contract: ╨н╤В╨╛╤В OpenAPI-╤Д╨░╨╣╨╗; ╨┐╤А╨░╨▓╨╕╨╗╨░ ╨╕ ╤Б╤В╨░╤В╤Г╤Б╤Л тАФ payments-api.md; ╨╕╨╜╤В╨╡╨│╤А╨░╤Ж╨╕╤П тАФ payment-gateway.md
-    dataMapping: ╨Т╨╜╤Г╤В╤А╨╡╨╜╨╜╨╕╨╡ ╤З╨╕╤Б╨╗╨╛╨▓╤Л╨╡ id ╨╕ ╨┐╤Г╨▒╨╗╨╕╤З╨╜╤Л╨╣ ╨╜╨╛╨╝╨╡╤А ╨╖╨░╨║╨░╨╖╨░ ZT-NNNNNN; ╤Б╤Г╨╝╨╝╤Л ╨▓ ╨╛╨▒╤К╨╡╨║╤В╨╡ Money; ╤Б╤В╨░╤В╤Г╤Б╤Л ╤И╨╗╤О╨╖╨░ ╨┐╤А╨╕╨▓╨╛╨┤╤П╤В╤Б╤П ╨║ created, succeeded, failed, expired, refunded
-    volume: ╨Ф╨╛ 5000 ╨╛╨┤╨╜╨╛╨▓╤А╨╡╨╝╨╡╨╜╨╜╤Л╤Е ╨┐╨╛╨╗╤М╨╖╨╛╨▓╨░╤В╨╡╨╗╨╡╨╣, ╨┐╨╕╨║ 50 ╨┐╨╗╨░╤В╨╡╨╢╨╡╨╣ ╨▓ ╨╝╨╕╨╜╤Г╤В╤Г, ╤А╨░╨╖╨╝╨╡╤А ╤Б╨╛╨╛╨▒╤Й╨╡╨╜╨╕╤П ╨┤╨╛ 64 ╨Ъ╨С
-    latency: POST /payments p95 ╨╜╨╡ ╨▒╨╛╨╗╨╡╨╡ 800 ╨╝╤Б, GET ╤Б╤В╨░╤В╤Г╤Б╨░ p95 ╨╜╨╡ ╨▒╨╛╨╗╨╡╨╡ 150 ╨╝╤Б, ╨╛╨▒╤А╨░╨▒╨╛╤В╨║╨░ webhook ╨╜╨╡ ╨▒╨╛╨╗╨╡╨╡ 2 ╤Б
-    errors: ╨Я╤А╨╛╨▒╨╗╨╡╨╝╨░ RFC 9457 ╤Б ╨┐╨╛╨╗╨╡╨╝ code; ╨╝╨░╤В╤А╨╕╤Ж╨░ ╨╛╤И╨╕╨▒╨╛╨║ тАФ ╨▓ x-error-matrix
-    retries: ╨Ъ╨╗╨╕╨╡╨╜╤В тАФ ╤В╨╛╨╗╤М╨║╨╛ ╨┤╨╗╤П 429, 503, 504; ╨╝╨╛╨┤╤Г╨╗╤М Payments тАФ 3 ╨┐╨╛╨┐╤Л╤В╨║╨╕ 1, 4, 16 ╤Б; webhook тАФ ╨┐╨╛╨▓╤В╨╛╤А╤Л ╤И╨╗╤О╨╖╨░ ╨▓ ╤В╨╡╤З╨╡╨╜╨╕╨╡ 24 ╤З╨░╤Б╨╛╨▓
-    idempotency: Idempotency-Key (UUID v4, 24 ╤З╨░╤Б╨░) ╨┤╨╗╤П POST; webhook ╨┤╨╡╨┤╤Г╨┐╨╗╨╕╤Ж╨╕╤А╤Г╨╡╤В╤Б╤П ╨┐╨╛ eventId ╨╕ providerPaymentId
-    consistency: Eventual; ╨╖╨░╨║╨░╨╖ ╨╛╤Б╤В╨░╤С╤В╤Б╤П pending ╨┤╨╛ webhook ╨╕╨╗╨╕ ╤Б╨╕╨╜╤Е╤А╨╛╨╜╨╜╨╛╨│╨╛ succeeded; ╨┐╤А╨╕ ╤А╨░╤Б╤Е╨╛╨╢╨┤╨╡╨╜╨╕╨╕ тАФ ╨╡╨╢╨╡╨┤╨╜╨╡╨▓╨╜╨░╤П ╤Б╨▓╨╡╤А╨║╨░ ╨╕ ╤А╤Г╤З╨╜╨╛╨╣ ╤А╨░╨╖╨▒╨╛╤А
-    versioning: ╨Т╨╡╤А╤Б╨╕╤П ╨▓ ╨┐╤Г╤В╨╕ /api/v1; ╨╛╨▒╤А╨░╤В╨╜╨░╤П ╤Б╨╛╨▓╨╝╨╡╤Б╤В╨╕╨╝╨╛╤Б╤В╤М; ╨╜╨╛╨▓╤Л╨╡ ╨┐╨╛╨╗╤П ╤В╨╛╨╗╤М╨║╨╛ ╨╛╨┐╤Ж╨╕╨╛╨╜╨░╨╗╤М╨╜╤Л╨╝╨╕, ╤Г╨┤╨░╨╗╨╡╨╜╨╕╨╡ тАФ ╤З╨╡╤А╨╡╨╖ deprecation
-    monitoring: p95 ╨╕ p99, ╨┤╨╛╨╗╤П ╨╛╤И╨╕╨▒╨╛╨║, PAYMENT_TIMEOUT, ╨╗╨░╨│ ╨╛╤З╨╡╤А╨╡╨┤╨╕ webhook, ╤А╨░╤Б╤Е╨╛╨╢╨┤╨╡╨╜╨╕╤П ╤Б╨▓╨╡╤А╨║╨╕, ╨▓╨╛╨╖╨▓╤А╨░╤В╤Л ╨▓ ╨╛╨▒╤А╨░╨▒╨╛╤В╨║╨╡ ╨▒╨╛╨╗╨╡╨╡ 24 ╤З╨░╤Б╨╛╨▓
-    security: TLS 1.2 ╨╕ ╨▓╤Л╤И╨╡, ╨▒╨╡╨╖ ╤Е╤А╨░╨╜╨╡╨╜╨╕╤П PAN, ╤В╨╛╨║╨╡╨╜╨╕╨╖╨░╤Ж╨╕╤П ╤Г ╤И╨╗╤О╨╖╨░, HMAC-╨┐╨╛╨┤╨┐╨╕╤Б╤М ╤Б ╤А╨╛╤В╨░╤Ж╨╕╨╡╨╣, allowlist IP, ╨╢╤Г╤А╨╜╨░╨╗ ╨░╤Г╨┤╨╕╤В╨░, NFR-05
-    testing: Sandbox ╤И╨╗╤О╨╖╨░, ╤В╨╡╤Б╤В╨╛╨▓╤Л╨╡ ╨║╨░╤А╤В╤Л, mock 5xx ╨╕ timeout, ╨║╨╛╨╜╤В╤А╨░╨║╤В╨╜╤Л╨╡ ╤В╨╡╤Б╤В╤Л ╨┐╨╛ ╤Н╤В╨╛╨╝╤Г ╤Д╨░╨╣╨╗╤Г, ╤Б╤Ж╨╡╨╜╨░╤А╨╕╨╕ ╨┐╤А╨╕╤С╨╝╨║╨╕ S-01тАжS-14
+      - Платёжный шлюз — статус платежа, факт возврата, фискальный чек
+      - ZooTicket — заказ, состав билетов, резерв ёмкости, статус заявки на возврат
+    initiator: Клиент или поддержка инициируют операцию, модуль Payments вызывает шлюз, шлюз присылает webhook
+    direction: Синхронный запрос-ответ для клиентского API, асинхронный webhook от шлюза, исходящие HTTPS-вызовы к шлюзу
+    trigger: Нажатие «Оплатить» на странице заказа, решение поддержки по возврату, событие шлюза
+    protocol: HTTPS REST, JSON; webhook — POST JSON с HMAC-подписью
+    authentication: JWT для посетителя и сотрудника, X-Order-Token для гостевого заказа, HMAC-SHA256 для webhook, mTLS и ключ для исходящих вызовов шлюза
+    authorization: visitor — свои заказы; support — заказы и возвраты всех посетителей; admin — настройки и аналитика; шлюз — только webhook
+    contract: Этот OpenAPI-файл; правила и статусы — payments-api.md; интеграция — payment-gateway.md
+    dataMapping: Внутренние числовые id и публичный номер заказа ZT-NNNNNN; суммы в объекте Money; статусы шлюза приводятся к created, succeeded, failed, expired, refunded
+    volume: До 5000 одновременных пользователей, пик 50 платежей в минуту, размер сообщения до 64 КБ
+    latency: POST /payments p95 не более 800 мс, GET статуса p95 не более 150 мс, обработка webhook не более 2 с
+    errors: Проблема RFC 9457 с полем code; матрица ошибок — в x-error-matrix
+    retries: Клиент — только для 429, 503, 504; модуль Payments — 3 попытки 1, 4, 16 с; webhook — повторы шлюза в течение 24 часов
+    idempotency: Idempotency-Key (UUID v4, 24 часа) для POST; webhook дедуплицируется по eventId и providerPaymentId
+    consistency: Eventual; заказ остаётся pending до webhook или синхронного succeeded; при расхождении — ежедневная сверка и ручной разбор
+    versioning: Версия в пути /api/v1; обратная совместимость; новые поля только опциональными, удаление — через deprecation
+    monitoring: p95 и p99, доля ошибок, PAYMENT_TIMEOUT, лаг очереди webhook, расхождения сверки, возвраты в обработке более 24 часов
+    security: TLS 1.2 и выше, без хранения PAN, токенизация у шлюза, HMAC-подпись с ротацией, allowlist IP, журнал аудита, NFR-05
+    testing: Sandbox шлюза, тестовые карты, mock 5xx и timeout, контрактные тесты по этому файлу, сценарии приёмки S-01…S-14
     owners:
-      - ╨Т╨╗╨░╨┤╨╡╨╗╨╡╤Ж ╨╕╨╜╤В╨╡╨│╤А╨░╤Ж╨╕╨╕ тАФ ╨╝╨╛╨┤╤Г╨╗╤М Payments
-      - ╨н╤Б╨║╨░╨╗╨░╤Ж╨╕╤П тАФ ╨┤╨╡╨╢╤Г╤А╨╜╤Л╨╣ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨╕ ╨╕ ╨▓╨╗╨░╨┤╨╡╨╗╨╡╤Ж ╨┐╨╗╨░╤В╤С╨╢╨╜╨╛╨│╨╛ ╤И╨╗╤О╨╖╨░
+      - Владелец интеграции — модуль Payments
+      - Эскалация — дежурный поддержки и владелец платёжного шлюза
   x-error-matrix:
-    - situation: ╨Э╨╡╨▓╨╡╤А╨╜╤Л╨╣ JSON ╨╕╨╗╨╕ ╨╛╤В╤Б╤Г╤В╤Б╤В╨▓╤Г╨╡╤В ╨╛╨▒╤П╨╖╨░╤В╨╡╨╗╤М╨╜╨╛╨╡ ╨┐╨╛╨╗╨╡
+    - situation: Неверный JSON или отсутствует обязательное поле
       http: 400
       code: VALIDATION_ERROR
       retry: false
-      userBehaviour: ╨Ш╤Б╨┐╤А╨░╨▓╨╕╤В╤М ╨╖╨░╨┐╤А╨╛╤Б
-    - situation: ╨Э╨╡╤В ╤В╨╛╨║╨╡╨╜╨░ ╨╕╨╗╨╕ ╨╛╨╜ ╨╕╤Б╤В╤С╨║
+      userBehaviour: Исправить запрос
+    - situation: Нет токена или он истёк
       http: 401
       code: UNAUTHORIZED
       retry: false
-      userBehaviour: ╨Т╨╛╨╣╤В╨╕ ╨╖╨░╨╜╨╛╨▓╨╛
-    - situation: ╨а╨╛╨╗╤М ╨╜╨╡ ╨┤╨░╤С╤В ╨┐╤А╨░╨▓
+      userBehaviour: Войти заново
+    - situation: Роль не даёт прав
       http: 403
       code: FORBIDDEN
       retry: false
-      userBehaviour: ╨Ю╨▒╤А╨░╤В╨╕╤В╤М╤Б╤П ╨▓ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╤Г
-    - situation: ╨Ч╨░╨║╨░╨╖, ╨┐╨╗╨░╤В╤С╨╢ ╨╕╨╗╨╕ ╨▓╨╛╨╖╨▓╤А╨░╤В ╨╜╨╡ ╨╜╨░╨╣╨┤╨╡╨╜
+      userBehaviour: Обратиться в поддержку
+    - situation: Заказ, платёж или возврат не найден
       http: 404
       code: NOT_FOUND
       retry: false
-      userBehaviour: ╨Я╤А╨╛╨▓╨╡╤А╨╕╤В╤М ╤Б╤Б╤Л╨╗╨║╤Г ╨╕╨╗╨╕ ╨╜╨╛╨╝╨╡╤А ╨╖╨░╨║╨░╨╖╨░
-    - situation: ╨Ь╨╡╤Б╤В ╨▓ ╤Б╨╗╨╛╤В╨╡ ╨╝╨╡╨╜╤М╤И╨╡, ╤З╨╡╨╝ ╨┐╤А╨╛╤Б╨╕╤В ╨╖╨░╨║╨░╨╖
+      userBehaviour: Проверить ссылку или номер заказа
+    - situation: Мест в слоте меньше, чем просит заказ
       http: 409
       code: SLOT_CAPACITY_EXCEEDED
       retry: false
-      userBehaviour: ╨г╨╝╨╡╨╜╤М╤И╨╕╤В╤М ╨║╨╛╨╗╨╕╤З╨╡╤Б╤В╨▓╨╛ ╨▒╨╕╨╗╨╡╤В╨╛╨▓ ╨╕╨╗╨╕ ╨▓╤Л╨▒╤А╨░╤В╤М ╨┤╤А╤Г╨│╨╛╨╣ ╤Б╨╗╨╛╤В
-    - situation: ╨Ч╨░╨║╨░╨╖ ╤Г╨╢╨╡ ╨╛╨┐╨╗╨░╤З╨╡╨╜, ╨╛╤В╨╝╨╡╨╜╤С╨╜ ╨╕╨╗╨╕ ╤А╨╡╨╖╨╡╤А╨▓ ╨╕╤Б╤В╤С╨║
+      userBehaviour: Уменьшить количество билетов или выбрать другой слот
+    - situation: Заказ уже оплачен, отменён или резерв истёк
       http: 409
       code: ORDER_NOT_PAYABLE
       retry: false
-      userBehaviour: ╨б╨╛╨╖╨┤╨░╤В╤М ╨╜╨╛╨▓╤Л╨╣ ╨╖╨░╨║╨░╨╖
-    - situation: ╨Я╨╛ ╨╖╨░╨║╨░╨╖╤Г ╤Г╨╢╨╡ ╨╡╤Б╤В╤М ╨░╨║╤В╨╕╨▓╨╜╤Л╨╣ ╨┐╨╗╨░╤В╤С╨╢
+      userBehaviour: Создать новый заказ
+    - situation: По заказу уже есть активный платёж
       http: 409
       code: PAYMENT_IN_PROGRESS
       retry: true
-      userBehaviour: ╨Я╤А╨╛╨┤╨╛╨╗╨╢╨╕╤В╤М ╨╛╨┐╨╗╨░╤В╤Г ╨┐╨╛ ╨▓╤Л╨┤╨░╨╜╨╜╨╛╨╣ ╤Б╤Б╤Л╨╗╨║╨╡
-    - situation: ╨в╨╛╤В ╨╢╨╡ Idempotency-Key ╤Б ╨┤╤А╤Г╨│╨╕╨╝ ╤В╨╡╨╗╨╛╨╝
+      userBehaviour: Продолжить оплату по выданной ссылке
+    - situation: Тот же Idempotency-Key с другим телом
       http: 409
       code: IDEMPOTENCY_KEY_REUSED
       retry: false
-      userBehaviour: ╨Э╨╡ ╨┐╨╛╨▓╤В╨╛╤А╤П╤В╤М ╨╖╨░╨┐╤А╨╛╤Б, ╤Б╨╛╨╛╨▒╤Й╨╕╤В╤М ╨╛╨▒ ╨╛╤И╨╕╨▒╨║╨╡
-    - situation: ╨Э╨░╤А╤Г╤И╨╡╨╜╨╛ ╨┐╤А╨░╨▓╨╕╨╗╨╛ ╨▓╨╛╨╖╨▓╤А╨░╤В╨░
+      userBehaviour: Не повторять запрос, сообщить об ошибке
+    - situation: Нарушено правило возврата
       http: 409
       code: REFUND_NOT_ALLOWED
       retry: false
-      userBehaviour: ╨Я╨╛╨║╨░╨╖╨░╤В╤М ╨┐╤А╨╕╤З╨╕╨╜╤Г ╨╕ ╤Б╤А╨╛╨║ ╨▓╨╛╨╖╨▓╤А╨░╤В╨░
-    - situation: ╨и╨╗╤О╨╖ ╨╛╤В╨║╨╗╨╛╨╜╨╕╨╗ ╨┐╨╗╨░╤В╤С╨╢
+      userBehaviour: Показать причину и срок возврата
+    - situation: Шлюз отклонил платёж
       http: 422
       code: PAYMENT_DECLINED
       retry: false
-      userBehaviour: ╨Я╤А╨╡╨┤╨╗╨╛╨╢╨╕╤В╤М ╨┤╤А╤Г╨│╤Г╤О ╨║╨░╤А╤В╤Г ╨╕╨╗╨╕ ╤Б╨┐╨╛╤Б╨╛╨▒ ╨╛╨┐╨╗╨░╤В╤Л
-    - situation: ╨Я╤А╨╡╨▓╤Л╤И╨╡╨╜ ╨╗╨╕╨╝╨╕╤В ╨╖╨░╨┐╤А╨╛╤Б╨╛╨▓
+      userBehaviour: Предложить другую карту или способ оплаты
+    - situation: Превышен лимит запросов
       http: 429
       code: RATE_LIMITED
       retry: true
-      userBehaviour: ╨Я╨╛╨▓╤В╨╛╤А╨╕╤В╤М ╨┐╨╛╤Б╨╗╨╡ Retry-After
-    - situation: ╨и╨╗╤О╨╖ ╨╜╨╡╨┤╨╛╤Б╤В╤Г╨┐╨╡╨╜
+      userBehaviour: Повторить после Retry-After
+    - situation: Шлюз недоступен
       http: 503
       code: PROVIDER_UNAVAILABLE
       retry: true
-      userBehaviour: ╨Я╨╛╨┐╤А╨╛╨▒╨╛╨▓╨░╤В╤М ╨┐╨╛╨╖╨╢╨╡, ╤А╨╡╨╖╨╡╤А╨▓ ╤Б╨╛╤Е╤А╨░╨╜╤П╨╡╤В╤Б╤П
-    - situation: ╨и╨╗╤О╨╖ ╨╜╨╡ ╨╛╤В╨▓╨╡╤В╨╕╨╗ ╨╖╨░ 10 ╤Б╨╡╨║╤Г╨╜╨┤
+      userBehaviour: Попробовать позже, резерв сохраняется
+    - situation: Шлюз не ответил за 10 секунд
       http: 504
       code: PAYMENT_TIMEOUT
       retry: true
-      userBehaviour: ╨Ф╨╛╨╢╨┤╨░╤В╤М╤Б╤П ╤А╨╡╨╖╤Г╨╗╤М╤В╨░╤В╨░, ╨╜╨╡ ╨╛╨┐╨╗╨░╤З╨╕╨▓╨░╤В╤М ╨┐╨╛╨▓╤В╨╛╤А╨╜╨╛
-    - situation: ╨Т╨╜╤Г╤В╤А╨╡╨╜╨╜╤П╤П ╨╛╤И╨╕╨▒╨║╨░
+      userBehaviour: Дождаться результата, не оплачивать повторно
+    - situation: Внутренняя ошибка
       http: 500
       code: INTERNAL_ERROR
       retry: true
-      userBehaviour: ╨б╨╛╨╛╨▒╤Й╨╕╤В╤М ╨╜╨╛╨╝╨╡╤А ╨╛╨▒╤А╨░╤Й╨╡╨╜╨╕╤П ╨╕╨╖ traceId
+      userBehaviour: Сообщить номер обращения из traceId
 
 servers:
   - url: https://api.zooticket.example/api/v1
     description: Production
   - url: https://sandbox.zooticket.example/api/v1
-    description: Sandbox ╨╕ ╤В╨╡╤Б╤В╨╛╨▓╤Л╨╡ ╨║╨░╤А╤В╤Л ╤И╨╗╤О╨╖╨░
+    description: Sandbox и тестовые карты шлюза
 
 tags:
   - name: Orders
-    description: ╨Ч╨░╨║╨░╨╖╤Л, ╤А╨╡╨╖╨╡╤А╨▓ ╤С╨╝╨║╨╛╤Б╤В╨╕ ╨╕ ╨╕╤Б╤В╨╛╤А╨╕╤П ╨┐╨╛╨║╤Г╨┐╨╛╨║
+    description: Заказы, резерв ёмкости и история покупок
   - name: Payments
-    description: ╨Я╨╗╨░╤В╨╡╨╢╨╕ ╨┐╨╛ ╨╖╨░╨║╨░╨╖╤Г ╨╕ Apple Pay
+    description: Платежи по заказу и Apple Pay
   - name: Refunds
-    description: ╨Ч╨░╤П╨▓╨║╨╕ ╨╜╨░ ╨▓╨╛╨╖╨▓╤А╨░╤В ╨╕ ╤А╨╡╤И╨╡╨╜╨╕╤П ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨╕
+    description: Заявки на возврат и решения поддержки
   - name: Webhooks
-    description: ╨Т╤Е╨╛╨┤╤П╤Й╨╕╨╡ ╤Б╨╛╨▒╤Л╤В╨╕╤П ╨┐╨╗╨░╤В╤С╨╢╨╜╨╛╨│╨╛ ╤И╨╗╤О╨╖╨░
+    description: Входящие события платёжного шлюза
 
 security:
   - bearerAuth: []
@@ -157,15 +157,15 @@ paths:
     post:
       tags: [Orders]
       operationId: createOrder
-      summary: ╨б╨╛╨╖╨┤╨░╤В╤М ╨╖╨░╨║╨░╨╖ ╨╕ ╨╖╨░╤А╨╡╨╖╨╡╤А╨▓╨╕╤А╨╛╨▓╨░╤В╤М ╨╝╨╡╤Б╤В╨░
+      summary: Создать заказ и зарезервировать места
       description: |
-        ╨Я╤А╨╛╨▓╨╡╤А╤П╨╡╤В ╨╛╤Б╤В╨░╤В╨╛╨║ ╨╝╨╡╤Б╤В ╨▓ ╤Б╨╗╨╛╤В╨╡ ╨╕ ╨░╤В╨╛╨╝╨░╤А╨╜╨╛ ╤Г╨▓╨╡╨╗╨╕╤З╨╕╨▓╨░╨╡╤В `booked`.
-        ╨а╨╡╨╖╨╡╤А╨▓ ╨╢╨╕╨▓╤С╤В 15 ╨╝╨╕╨╜╤Г╤В (`reservationExpiresAt`), ╨┐╨╛╤Б╨╗╨╡ ╤З╨╡╨│╨╛ ╨╖╨░╨║╨░╨╖
-        ╨┐╨╡╤А╨╡╤Е╨╛╨┤╨╕╤В ╨▓ `expired`.
+        Проверяет остаток мест в слоте и атомарно увеличивает `booked`.
+        Резерв живёт 15 минут (`reservationExpiresAt`), после чего заказ
+        переходит в `expired`.
 
-        ╨б╤Г╨╝╨╝╨░ ╤Б╤З╨╕╤В╨░╨╡╤В╤Б╤П ╨╜╨░ ╤Б╨╡╤А╨▓╨╡╤А╨╡ ╨┐╨╛ ╤Ж╨╡╨╜╨░╨╝ ╤В╨╕╨┐╨╛╨▓ ╨▒╨╕╨╗╨╡╤В╨╛╨▓: ╨║╨╗╨╕╨╡╨╜╤В ╨┐╨╡╤А╨╡╨┤╨░╤С╤В
-        ╤В╨╛╨╗╤М╨║╨╛ ╤Б╨╛╤Б╤В╨░╨▓ ╨╖╨░╨║╨░╨╖╨░. ╨Ф╨╗╤П ╨│╨╛╤Б╤В╤П ╨▓ ╨╛╤В╨▓╨╡╤В╨╡ ╨┐╤А╨╕╤Е╨╛╨┤╨╕╤В `orderToken`,
-        ╨║╨╛╤В╨╛╤А╤Л╨╝ ╨┐╨╛╨┤╨┐╨╕╤Б╤Л╨▓╨░╤О╤В╤Б╤П ╨┤╨░╨╗╤М╨╜╨╡╨╣╤И╨╕╨╡ ╨▓╤Л╨╖╨╛╨▓╤Л ╨┐╨╗╨░╤В╨╡╨╢╨░ ╨╕ ╨▓╨╛╨╖╨▓╤А╨░╤В╨░.
+        Сумма считается на сервере по ценам типов билетов: клиент передаёт
+        только состав заказа. Для гостя в ответе приходит `orderToken`,
+        которым подписываются дальнейшие вызовы платежа и возврата.
       security:
         - bearerAuth: []
         - {}
@@ -179,7 +179,7 @@ paths:
               $ref: '#/components/schemas/CreateOrderRequest'
             examples:
               family:
-                summary: ╨Ф╨▓╨░ ╨▓╨╖╤А╨╛╤Б╨╗╤Л╤Е ╨╕ ╨╛╨┤╨╕╨╜ ╨┤╨╡╤В╤Б╨║╨╕╨╣ ╨▒╨╕╨╗╨╡╤В
+                summary: Два взрослых и один детский билет
                 value:
                   slotId: 1187
                   email: visitor@example.com
@@ -190,10 +190,10 @@ paths:
                       quantity: 1
       responses:
         '201':
-          description: ╨Ч╨░╨║╨░╨╖ ╤Б╨╛╨╖╨┤╨░╨╜, ╨╝╨╡╤Б╤В╨░ ╨╖╨░╤А╨╡╨╖╨╡╤А╨▓╨╕╤А╨╛╨▓╨░╨╜╤Л
+          description: Заказ создан, места зарезервированы
           headers:
             Location:
-              description: ╨б╤Б╤Л╨╗╨║╨░ ╨╜╨░ ╤Б╨╛╨╖╨┤╨░╨╜╨╜╤Л╨╣ ╨╖╨░╨║╨░╨╖
+              description: Ссылка на созданный заказ
               schema:
                 type: string
                 format: uri
@@ -203,7 +203,7 @@ paths:
                 $ref: '#/components/schemas/CreateOrderResponse'
               examples:
                 created:
-                  summary: ╨У╨╛╤Б╤В╨╡╨▓╨╛╨╣ ╨╖╨░╨║╨░╨╖
+                  summary: Гостевой заказ
                   value:
                     id: 88301
                     publicId: ZT-004512
@@ -222,7 +222,7 @@ paths:
                     items:
                       - id: 1
                         ticketTypeId: 1
-                        ticketTypeName: ╨Т╨╖╤А╨╛╤Б╨╗╤Л╨╣
+                        ticketTypeName: Взрослый
                         quantity: 2
                         unitPrice:
                           value: 600.00
@@ -232,7 +232,7 @@ paths:
                           currency: RUB
                       - id: 2
                         ticketTypeId: 2
-                        ticketTypeName: ╨Ф╨╡╤В╤Б╨║╨╕╨╣
+                        ticketTypeName: Детский
                         quantity: 1
                         unitPrice:
                           value: 300.00
@@ -243,7 +243,7 @@ paths:
         '400':
           $ref: '#/components/responses/BadRequest'
         '409':
-          description: SLOT_CAPACITY_EXCEEDED тАФ ╨╝╨╡╤Б╤В ╨╝╨╡╨╜╤М╤И╨╡, ╤З╨╡╨╝ ╨┐╤А╨╛╤Б╨╕╤В ╨╖╨░╨║╨░╨╖
+          description: SLOT_CAPACITY_EXCEEDED — мест меньше, чем просит заказ
           content:
             application/json:
               schema:
@@ -252,10 +252,10 @@ paths:
                 capacity:
                   value:
                     type: https://api.zooticket.example/problems/slot-capacity
-                    title: ╨Э╨╡╨┤╨╛╤Б╤В╨░╤В╨╛╤З╨╜╨╛ ╨╝╨╡╤Б╤В ╨▓ ╤Б╨╗╨╛╤В╨╡
+                    title: Недостаточно мест в слоте
                     status: 409
                     code: SLOT_CAPACITY_EXCEEDED
-                    detail: ╨б╨▓╨╛╨▒╨╛╨┤╨╜╨╛ 47 ╨╝╨╡╤Б╤В, ╨╖╨░╨┐╤А╨╛╤И╨╡╨╜╨╛ 60
+                    detail: Свободно 47 мест, запрошено 60
                     details:
                       remaining: 47
                       requested: 60
@@ -267,8 +267,8 @@ paths:
     get:
       tags: [Orders]
       operationId: listOrders
-      summary: ╨Ш╤Б╤В╨╛╤А╨╕╤П ╨╖╨░╨║╨░╨╖╨╛╨▓ ╤В╨╡╨║╤Г╤Й╨╡╨│╨╛ ╨┐╨╛╤Б╨╡╤В╨╕╤В╨╡╨╗╤П
-      description: ╨Я╨╛╨┤╨┤╨╡╤А╨╢╨╕╨▓╨░╨╡╤В FR-05 тАФ ╨╕╤Б╤В╨╛╤А╨╕╤П ╨┐╨╛╨║╤Г╨┐╨╛╨║ ╨▓ ╨╗╨╕╤З╨╜╨╛╨╝ ╨║╨░╨▒╨╕╨╜╨╡╤В╨╡.
+      summary: История заказов текущего посетителя
+      description: Поддерживает FR-05 — история покупок в личном кабинете.
       parameters:
         - name: status
           in: query
@@ -279,7 +279,7 @@ paths:
         - $ref: '#/components/parameters/Cursor'
       responses:
         '200':
-          description: ╨Ч╨░╨║╨░╨╖╤Л ╨┐╨╛╤Б╨╡╤В╨╕╤В╨╡╨╗╤П ╨╛╤В ╨╜╨╛╨▓╤Л╤Е ╨║ ╤Б╤В╨░╤А╤Л╨╝
+          description: Заказы посетителя от новых к старым
           content:
             application/json:
               schema:
@@ -293,10 +293,10 @@ paths:
     get:
       tags: [Orders]
       operationId: getOrder
-      summary: ╨Ф╨╡╤В╨░╨╗╨╕ ╨╖╨░╨║╨░╨╖╨░
+      summary: Детали заказа
       description: |
-        ╨Т╨╛╨╖╨▓╤А╨░╤Й╨░╨╡╤В ╨╖╨░╨║╨░╨╖ ╨▓╨╗╨░╨┤╨╡╨╗╤М╤Ж╤Г, ╤Б╨╛╤В╤А╤Г╨┤╨╜╨╕╨║╤Г ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨╕ ╨╕╨╗╨╕ ╨░╨┤╨╝╨╕╨╜╨╕╤Б╤В╤А╨░╤В╨╛╤А╤Г.
-        ╨У╨╛╤Б╤В╤М ╨╛╨▒╤А╨░╤Й╨░╨╡╤В╤Б╤П ╤Б `X-Order-Token` ╨╕ ╨┐╨╛╨╗╤Г╤З╨░╨╡╤В ╤В╨╛╨╗╤М╨║╨╛ ╤Б╨▓╨╛╨╣ ╨╖╨░╨║╨░╨╖.
+        Возвращает заказ владельцу, сотруднику поддержки или администратору.
+        Гость обращается с `X-Order-Token` и получает только свой заказ.
       security:
         - bearerAuth: []
         - orderToken: []
@@ -304,7 +304,7 @@ paths:
         - $ref: '#/components/parameters/OrderIdPath'
       responses:
         '200':
-          description: ╨Ч╨░╨║╨░╨╖
+          description: Заказ
           content:
             application/json:
               schema:
@@ -329,7 +329,7 @@ paths:
                     items:
                       - id: 1
                         ticketTypeId: 1
-                        ticketTypeName: ╨Т╨╖╤А╨╛╤Б╨╗╤Л╨╣
+                        ticketTypeName: Взрослый
                         quantity: 2
                         unitPrice:
                           value: 600.00
@@ -348,10 +348,10 @@ paths:
     post:
       tags: [Orders]
       operationId: cancelOrder
-      summary: ╨Ю╤В╨╝╨╡╨╜╨╕╤В╤М ╨╜╨╡╨╛╨┐╨╗╨░╤З╨╡╨╜╨╜╤Л╨╣ ╨╖╨░╨║╨░╨╖
+      summary: Отменить неоплаченный заказ
       description: |
-        ╨Ю╤В╨╝╨╡╨╜╤П╨╡╤В ╨╖╨░╨║╨░╨╖ ╨▓ ╤Б╤В╨░╤В╤Г╤Б╨╡ `pending` ╨╕ ╨╛╤Б╨▓╨╛╨▒╨╛╨╢╨┤╨░╨╡╤В ╤А╨╡╨╖╨╡╤А╨▓.
-        ╨Ю╨┐╨╗╨░╤З╨╡╨╜╨╜╤Л╨╣ ╨╖╨░╨║╨░╨╖ ╨╛╤В╨╝╨╡╨╜╤П╨╡╤В╤Б╤П ╤В╨╛╨╗╤М╨║╨╛ ╤З╨╡╤А╨╡╨╖ ╨╖╨░╤П╨▓╨║╤Г ╨╜╨░ ╨▓╨╛╨╖╨▓╤А╨░╤В.
+        Отменяет заказ в статусе `pending` и освобождает резерв.
+        Оплаченный заказ отменяется только через заявку на возврат.
       security:
         - bearerAuth: []
         - orderToken: []
@@ -360,7 +360,7 @@ paths:
         - $ref: '#/components/parameters/IdempotencyKey'
       responses:
         '200':
-          description: ╨Ч╨░╨║╨░╨╖ ╨╛╤В╨╝╨╡╨╜╤С╨╜
+          description: Заказ отменён
           content:
             application/json:
               schema:
@@ -372,7 +372,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: ORDER_NOT_PAYABLE тАФ ╨╖╨░╨║╨░╨╖ ╤Г╨╢╨╡ ╨╛╨┐╨╗╨░╤З╨╡╨╜ ╨╕╨╗╨╕ ╨╕╤Б╤В╤С╨║
+          description: ORDER_NOT_PAYABLE — заказ уже оплачен или истёк
           content:
             application/json:
               schema:
@@ -382,15 +382,15 @@ paths:
     post:
       tags: [Payments]
       operationId: createPayment
-      summary: ╨б╨╛╨╖╨┤╨░╤В╤М ╨┐╨╗╨░╤В╤С╨╢ ╨┐╨╛ ╨╖╨░╨║╨░╨╖╤Г
+      summary: Создать платёж по заказу
       description: |
-        ╨б╤Г╨╝╨╝╨░, ╨▓╨░╨╗╤О╤В╨░ ╨╕ ╤Б╨╛╤Б╤В╨░╨▓ ╨╖╨░╨║╨░╨╖╨░ ╨▒╨╡╤А╤Г╤В╤Б╤П ╨╕╨╖ ╨╖╨░╨║╨░╨╖╨░: ╨║╨╗╨╕╨╡╨╜╤В ╨╜╨╡ ╨┐╨╡╤А╨╡╨┤╨░╤С╤В
-        ╤Б╤Г╨╝╨╝╤Г. ╨Ю╨┤╨╕╨╜ ╨╖╨░╨║╨░╨╖ тАФ ╨╛╨┤╨╕╨╜ ╨░╨║╤В╨╕╨▓╨╜╤Л╨╣ ╨┐╨╗╨░╤В╤С╨╢; ╨┐╨╛╨▓╤В╨╛╤А ╤Б ╤В╨╡╨╝ ╨╢╨╡
-        `Idempotency-Key` ╨▓╨╛╨╖╨▓╤А╨░╤Й╨░╨╡╤В ╤А╨░╨╜╨╡╨╡ ╤Б╨╛╨╖╨┤╨░╨╜╨╜╤Л╨╣ ╨┐╨╗╨░╤В╤С╨╢.
+        Сумма, валюта и состав заказа берутся из заказа: клиент не передаёт
+        сумму. Один заказ — один активный платёж; повтор с тем же
+        `Idempotency-Key` возвращает ранее созданный платёж.
 
-        ╨Я╨╗╨░╤В╤С╨╢ ╤Б╨╛╨╖╨┤╨░╤С╤В╤Б╤П ╨╜╨░ ╤Б╤В╨╛╤А╨╛╨╜╨╡ ╤И╨╗╤О╨╖╨░, ╨║╨╗╨╕╨╡╨╜╤В ╨┐╨╛╨╗╤Г╤З╨░╨╡╤В `paymentUrl`
-        hosted-╤Б╤В╤А╨░╨╜╨╕╤Ж╤Л. ╨а╨╡╨┤╨╕╤А╨╡╨║╤В ╤Б╨░╨╝ ╨┐╨╛ ╤Б╨╡╨▒╨╡ ╨╖╨░╨║╨░╨╖ ╨╜╨╡ ╨╛╨┐╨╗╨░╤З╨╕╨▓╨░╨╡╤В: ╤Б╤В╨░╤В╤Г╤Б
-        ╨╝╨╡╨╜╤П╨╡╤В╤Б╤П ╤В╨╛╨╗╤М╨║╨╛ ╨┐╨╛ webhook ╨╕╨╗╨╕ ╨┐╨╛ ╤Б╨╕╨╜╤Е╤А╨╛╨╜╨╜╨╛╨╝╤Г ╨╛╤В╨▓╨╡╤В╤Г `succeeded`.
+        Платёж создаётся на стороне шлюза, клиент получает `paymentUrl`
+        hosted-страницы. Редирект сам по себе заказ не оплачивает: статус
+        меняется только по webhook или по синхронному ответу `succeeded`.
       security:
         - bearerAuth: []
         - orderToken: []
@@ -404,7 +404,7 @@ paths:
               $ref: '#/components/schemas/CreatePaymentRequest'
             examples:
               card:
-                summary: ╨Ю╨┐╨╗╨░╤В╨░ ╨║╨░╤А╤В╨╛╨╣
+                summary: Оплата картой
                 value:
                   orderId: 88301
                   method: card
@@ -413,17 +413,17 @@ paths:
                   receipt:
                     email: visitor@example.com
               applePay:
-                summary: ╨Ю╨┐╨╗╨░╤В╨░ Apple Pay
+                summary: Оплата Apple Pay
                 value:
                   orderId: 88301
                   method: apple_pay
                   returnUrl: https://zooticket.example/checkout/return?order=ZT-004512
       responses:
         '201':
-          description: ╨Я╨╗╨░╤В╤С╨╢ ╤Б╨╛╨╖╨┤╨░╨╜, ╨┐╨╛╨╗╤Г╤З╨╡╨╜╨░ ╤Б╤Б╤Л╨╗╨║╨░ ╨╜╨░ ╨╛╨┐╨╗╨░╤В╤Г
+          description: Платёж создан, получена ссылка на оплату
           headers:
             Location:
-              description: ╨б╤Б╤Л╨╗╨║╨░ ╨╜╨░ ╤Б╨╛╨╖╨┤╨░╨╜╨╜╤Л╨╣ ╨┐╨╗╨░╤В╤С╨╢
+              description: Ссылка на созданный платёж
               schema:
                 type: string
                 format: uri
@@ -449,7 +449,7 @@ paths:
                     nextPollAfter: '2026-11-15T09:41:05+03:00'
                     createdAt: '2026-11-15T09:40:12+03:00'
         '200':
-          description: ╨Р╨║╤В╨╕╨▓╨╜╤Л╨╣ ╨┐╨╗╨░╤В╤С╨╢ ╨┐╨╛ ╨╖╨░╨║╨░╨╖╤Г ╤Г╨╢╨╡ ╤Б╤Г╤Й╨╡╤Б╤В╨▓╤Г╨╡╤В, ╨▓╨╛╨╖╨▓╤А╨░╤Й╨░╨╡╤В╤Б╤П ╨╛╨╜ ╨╢╨╡
+          description: Активный платёж по заказу уже существует, возвращается он же
           content:
             application/json:
               schema:
@@ -463,7 +463,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: ORDER_NOT_PAYABLE, PAYMENT_IN_PROGRESS ╨╕╨╗╨╕ IDEMPOTENCY_KEY_REUSED
+          description: ORDER_NOT_PAYABLE, PAYMENT_IN_PROGRESS или IDEMPOTENCY_KEY_REUSED
           content:
             application/json:
               schema:
@@ -472,26 +472,26 @@ paths:
                 paymentInProgress:
                   value:
                     type: https://api.zooticket.example/problems/payment-in-progress
-                    title: ╨Я╨╛ ╨╖╨░╨║╨░╨╖╤Г ╤Г╨╢╨╡ ╨╡╤Б╤В╤М ╨░╨║╤В╨╕╨▓╨╜╤Л╨╣ ╨┐╨╗╨░╤В╤С╨╢
+                    title: По заказу уже есть активный платёж
                     status: 409
                     code: PAYMENT_IN_PROGRESS
-                    detail: ╨Ч╨░╨▓╨╡╤А╤И╨╕╤В╨╡ ╨╛╨┐╨╗╨░╤В╤Г ╨╕╨╗╨╕ ╨┤╨╛╨╢╨┤╨╕╤В╨╡╤Б╤М ╨╕╤Б╤В╨╡╤З╨╡╨╜╨╕╤П ╤А╨╡╨╖╨╡╤А╨▓╨░
+                    detail: Завершите оплату или дождитесь истечения резерва
                     details:
                       activePaymentId: 51207
                       retryAfter: 30
                 orderNotPayable:
                   value:
                     type: https://api.zooticket.example/problems/order-not-payable
-                    title: ╨Ч╨░╨║╨░╨╖ ╨╜╨╡╨╗╤М╨╖╤П ╨╛╨┐╨╗╨░╤В╨╕╤В╤М
+                    title: Заказ нельзя оплатить
                     status: 409
                     code: ORDER_NOT_PAYABLE
-                    detail: ╨а╨╡╨╖╨╡╤А╨▓ ╨╕╤Б╤В╤С╨║ 2026-11-15T10:05:00+03:00
+                    detail: Резерв истёк 2026-11-15T10:05:00+03:00
         '422':
           $ref: '#/components/responses/UnprocessableEntity'
         '429':
           $ref: '#/components/responses/RateLimited'
         '503':
-          description: PROVIDER_UNAVAILABLE тАФ ╤И╨╗╤О╨╖ ╨╜╨╡╨┤╨╛╤Б╤В╤Г╨┐╨╡╨╜, ╤А╨╡╨╖╨╡╤А╨▓ ╤Б╨╛╤Е╤А╨░╨╜╤П╨╡╤В╤Б╤П
+          description: PROVIDER_UNAVAILABLE — шлюз недоступен, резерв сохраняется
           headers:
             Retry-After:
               $ref: '#/components/headers/RetryAfter'
@@ -500,19 +500,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/Problem'
         '504':
-          description: PAYMENT_TIMEOUT тАФ ╤И╨╗╤О╨╖ ╨╜╨╡ ╨╛╤В╨▓╨╡╤В╨╕╨╗ ╨╖╨░ 10 ╤Б╨╡╨║╤Г╨╜╨┤
+          description: PAYMENT_TIMEOUT — шлюз не ответил за 10 секунд
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Problem'
       x-provider-timeout-ms: 10000
-      x-retry-policy: 3 ╨┐╨╛╨┐╤Л╤В╨║╨╕ ╤Б ╨┐╨░╤Г╨╖╨░╨╝╨╕ 1, 4 ╨╕ 16 ╤Б ╤В╨╛╨╗╤М╨║╨╛ ╨┤╨╗╤П ╤Б╨╡╤В╨╡╨▓╤Л╤Е ╨╛╤И╨╕╨▒╨╛╨║ ╨╕ 5xx
+      x-retry-policy: 3 попытки с паузами 1, 4 и 16 с только для сетевых ошибок и 5xx
 
     get:
       tags: [Payments]
       operationId: listPayments
-      summary: ╨Т╤Б╨╡ ╨┐╨╛╨┐╤Л╤В╨║╨╕ ╨╛╨┐╨╗╨░╤В╤Л ╨┐╨╛ ╨╖╨░╨║╨░╨╖╤Г
-      description: ╨Т╨╛╨╖╨▓╤А╨░╤Й╨░╨╡╤В ╨╕╤Б╤В╨╛╤А╨╕╤О ╨┐╨╛╨┐╤Л╤В╨╛╨║, ╨▓╨║╨╗╤О╤З╨░╤П failed ╨╕ expired (FR-05).
+      summary: Все попытки оплаты по заказу
+      description: Возвращает историю попыток, включая failed и expired (FR-05).
       security:
         - bearerAuth: []
         - orderToken: []
@@ -533,7 +533,7 @@ paths:
         - $ref: '#/components/parameters/Cursor'
       responses:
         '200':
-          description: ╨б╨┐╨╕╤Б╨╛╨║ ╨┐╨╗╨░╤В╨╡╨╢╨╡╨╣ ╨╖╨░╨║╨░╨╖╨░
+          description: Список платежей заказа
           content:
             application/json:
               schema:
@@ -549,11 +549,11 @@ paths:
     get:
       tags: [Payments]
       operationId: getPayment
-      summary: ╨б╤В╨░╤В╤Г╤Б ╨┐╨╗╨░╤В╨╡╨╢╨░
+      summary: Статус платежа
       description: |
-        ╨Ш╤Б╨┐╨╛╨╗╤М╨╖╤Г╨╡╤В╤Б╤П ╨╜╨░ ╤Н╨║╤А╨░╨╜╨╡ ╨╛╨╢╨╕╨┤╨░╨╜╨╕╤П ╨╛╨┐╨╗╨░╤В╤Л. ╨Ъ╨╗╨╕╨╡╨╜╤В ╨╛╨┐╤А╨░╤И╨╕╨▓╨░╨╡╤В ╨╝╨╡╤В╨╛╨┤ ╨╜╨╡ ╤З╨░╤Й╨╡,
-        ╤З╨╡╨╝ ╤Г╨║╨░╨╖╨░╨╜╨╛ ╨▓ `nextPollAfter`, ╨╕ ╨╛╤Б╤В╨░╨╜╨░╨▓╨╗╨╕╨▓╨░╨╡╤В╤Б╤П ╨┐╤А╨╕ `succeeded`,
-        `failed`, `expired` ╨╕╨╗╨╕ `refunded`.
+        Используется на экране ожидания оплаты. Клиент опрашивает метод не чаще,
+        чем указано в `nextPollAfter`, и останавливается при `succeeded`,
+        `failed`, `expired` или `refunded`.
       security:
         - bearerAuth: []
         - orderToken: []
@@ -561,7 +561,7 @@ paths:
         - $ref: '#/components/parameters/PaymentId'
       responses:
         '200':
-          description: ╨Я╨╗╨░╤В╤С╨╢
+          description: Платёж
           content:
             application/json:
               schema:
@@ -633,10 +633,10 @@ paths:
     post:
       tags: [Payments]
       operationId: createApplePaySession
-      summary: ╨б╨╡╤Б╤Б╨╕╤П Apple Pay (merchant validation)
+      summary: Сессия Apple Pay (merchant validation)
       description: |
-        ╨Э╤Г╨╢╨╡╨╜, ╨╡╤Б╨╗╨╕ merchant validation ╨▓╤Л╨┐╨╛╨╗╨╜╤П╨╡╤В ZooTicket, ╨░ ╨╜╨╡ ╤И╨╗╤О╨╖.
-        `validationUrl` ╨┤╨╛╨┐╤Г╤Б╨║╨░╨╡╤В╤Б╤П ╤В╨╛╨╗╤М╨║╨╛ ╨╕╨╖ ╨┤╨╛╨╝╨╡╨╜╨╛╨▓ Apple.
+        Нужен, если merchant validation выполняет ZooTicket, а не шлюз.
+        `validationUrl` допускается только из доменов Apple.
       security:
         - bearerAuth: []
         - orderToken: []
@@ -648,7 +648,7 @@ paths:
               $ref: '#/components/schemas/ApplePaySessionRequest'
       responses:
         '200':
-          description: Merchant session ╨╛╤В Apple Pay
+          description: Merchant session от Apple Pay
           content:
             application/json:
               schema:
@@ -664,14 +664,14 @@ paths:
     post:
       tags: [Refunds]
       operationId: createRefund
-      summary: ╨Ч╨░╨┐╤А╨╛╤Б╨╕╤В╤М ╨▓╨╛╨╖╨▓╤А╨░╤В ╨┐╨╛ ╨▒╨╕╨╗╨╡╤В╨░╨╝
+      summary: Запросить возврат по билетам
       description: |
-        ╨б╨╛╨╖╨┤╨░╤С╤В ╨╖╨░╤П╨▓╨║╤Г ╨╜╨░ ╨▓╨╛╨╖╨▓╤А╨░╤В. ╨Ф╨╡╨╜╤М╨│╨╕ ╨▓╨╛╨╖╨▓╤А╨░╤Й╨░╨╡╤В ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨░ ╨┐╨╛╤Б╨╗╨╡ ╨┐╤А╨╛╨▓╨╡╤А╨║╨╕
-        (FR-08): ╨╖╨░╤П╨▓╨║╨░ ╨┐╤А╨╛╨▓╨╡╤А╤П╨╡╤В╤Б╤П ╨┐╨╛ ╤Б╤В╨░╤В╤Г╤Б╤Г ╨▒╨╕╨╗╨╡╤В╨░ ╨╕ ╤Б╤А╨╛╨║╤Г тАФ ╨╜╨╡ ╨┐╨╛╨╖╨┤╨╜╨╡╨╡
-        24 ╤З╨░╤Б╨╛╨▓ ╨┤╨╛ ╨╜╨░╤З╨░╨╗╨░ ╤Б╨╗╨╛╤В╨░. ╨Ю╨┤╨╕╨╜ ╨╛╤В╨║╤А╤Л╤В╤Л╨╣ ╨▓╨╛╨╖╨▓╤А╨░╤В ╨╜╨░ ╨▒╨╕╨╗╨╡╤В.
+        Создаёт заявку на возврат. Деньги возвращает поддержка после проверки
+        (FR-08): заявка проверяется по статусу билета и сроку — не позднее
+        24 часов до начала слота. Один открытый возврат на билет.
 
-        ╨У╨╛╤Б╤В╨╡╨▓╨╛╨╣ ╨╖╨░╨║╨░╨╖ ╨┐╨╛╨┤╤В╨▓╨╡╤А╨╢╨┤╨░╨╡╤В╤Б╤П ╨║╨╛╨┤╨╛╨╝ ╨╕╨╖ ╨б╨Ь╨б; ╨▒╨╡╨╖ ╨║╨╛╨┤╨░ ╨╖╨░╤П╨▓╨║╨░ ╨╜╨╡
-        ╤Б╨╛╨╖╨┤╨░╤С╤В╤Б╤П.
+        Гостевой заказ подтверждается кодом из СМС; без кода заявка не
+        создаётся.
       security:
         - bearerAuth: []
         - orderToken: []
@@ -689,10 +689,10 @@ paths:
                   orderId: 88301
                   ticketIds: [91011]
                   reason: visitor_request
-                  comment: ╨Я╨╗╨░╨╜╤Л ╨╕╨╖╨╝╨╡╨╜╨╕╨╗╨╕╤Б╤М
+                  comment: Планы изменились
       responses:
         '202':
-          description: ╨Ч╨░╤П╨▓╨║╨░ ╤Б╨╛╨╖╨┤╨░╨╜╨░ ╨╕ ╨┐╨╡╤А╨╡╨┤╨░╨╜╨░ ╨▓ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╤Г
+          description: Заявка создана и передана в поддержку
           content:
             application/json:
               schema:
@@ -711,7 +711,7 @@ paths:
                     status: requested
                     requestedAt: '2026-11-13T11:00:00+03:00'
                     refundDeadline: '2026-11-14T12:00:00+03:00'
-                    comment: ╨Я╨╗╨░╨╜╤Л ╨╕╨╖╨╝╨╡╨╜╨╕╨╗╨╕╤Б╤М
+                    comment: Планы изменились
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -720,7 +720,7 @@ paths:
           $ref: '#/components/responses/NotFound'
         '409':
           description: |
-            REFUND_NOT_ALLOWED тАФ ╨┐╤А╨╕╤З╨╕╨╜╨░ ╨▓ `details.reason`:
+            REFUND_NOT_ALLOWED — причина в `details.reason`:
             ORDER_NOT_PAID, TICKET_USED, REFUND_DEADLINE_PASSED,
             TICKET_ALREADY_REFUNDED, REFUND_AMOUNT_EXCEEDED
           content:
@@ -731,10 +731,10 @@ paths:
                 deadlinePassed:
                   value:
                     type: https://api.zooticket.example/problems/refund-not-allowed
-                    title: ╨Т╨╛╨╖╨▓╤А╨░╤В ╨╜╨╡╨┤╨╛╤Б╤В╤Г╨┐╨╡╨╜ ╨┐╨╛ ╨┐╤А╨░╨▓╨╕╨╗╨░╨╝
+                    title: Возврат недоступен по правилам
                     status: 409
                     code: REFUND_NOT_ALLOWED
-                    detail: ╨Ф╨╛ ╨╜╨░╤З╨░╨╗╨░ ╤Б╨╗╨╛╤В╨░ ╨╛╤Б╤В╨░╨╗╨╛╤Б╤М ╨╝╨╡╨╜╤М╤И╨╡ 24 ╤З╨░╤Б╨╛╨▓
+                    detail: До начала слота осталось меньше 24 часов
                     details:
                       reason: REFUND_DEADLINE_PASSED
                       refundDeadline: '2026-11-14T12:00:00+03:00'
@@ -744,7 +744,7 @@ paths:
     get:
       tags: [Refunds]
       operationId: listRefunds
-      summary: ╨Ч╨░╤П╨▓╨║╨╕ ╨╜╨░ ╨▓╨╛╨╖╨▓╤А╨░╤В ╨┐╨╛ ╨╖╨░╨║╨░╨╖╤Г
+      summary: Заявки на возврат по заказу
       security:
         - bearerAuth: []
         - orderToken: []
@@ -760,7 +760,7 @@ paths:
         - $ref: '#/components/parameters/Cursor'
       responses:
         '200':
-          description: ╨б╨┐╨╕╤Б╨╛╨║ ╨╖╨░╤П╨▓╨╛╨║
+          description: Список заявок
           content:
             application/json:
               schema:
@@ -776,10 +776,10 @@ paths:
     get:
       tags: [Refunds]
       operationId: getRefund
-      summary: ╨б╤В╨░╤В╤Г╤Б ╨╖╨░╤П╨▓╨║╨╕ ╨╜╨░ ╨▓╨╛╨╖╨▓╤А╨░╤В
+      summary: Статус заявки на возврат
       description: |
-        ╨Ч╨░╤П╨▓╨║╨░ ╨▓ `processing` ╨╛╨╖╨╜╨░╤З╨░╨╡╤В, ╤З╤В╨╛ ╨▓╨╛╨╖╨▓╤А╨░╤В ╨╛╤В╨┐╤А╨░╨▓╨╗╨╡╨╜ ╤И╨╗╤О╨╖╤Г ╨╕ ╨╢╨┤╤С╤В
-        ╤Б╨╛╨▒╤Л╤В╨╕╤П `refund.completed` ╨╕╨╗╨╕ `refund.failed`.
+        Заявка в `processing` означает, что возврат отправлен шлюзу и ждёт
+        события `refund.completed` или `refund.failed`.
       security:
         - bearerAuth: []
         - orderToken: []
@@ -787,7 +787,7 @@ paths:
         - $ref: '#/components/parameters/RefundId'
       responses:
         '200':
-          description: ╨Ч╨░╤П╨▓╨║╨░ ╨╜╨░ ╨▓╨╛╨╖╨▓╤А╨░╤В
+          description: Заявка на возврат
           content:
             application/json:
               schema:
@@ -819,11 +819,11 @@ paths:
     post:
       tags: [Refunds]
       operationId: approveRefund
-      summary: ╨Ю╨┤╨╛╨▒╤А╨╕╤В╤М ╨▓╨╛╨╖╨▓╤А╨░╤В ╨╕ ╨╖╨░╨┐╤Г╤Б╤В╨╕╤В╤М ╨▓╨╛╨╖╨▓╤А╨░╤В ╤Б╤А╨╡╨┤╤Б╤В╨▓
+      summary: Одобрить возврат и запустить возврат средств
       description: |
-        ╨Ф╨╛╤Б╤В╤Г╨┐╨╜╨╛ ╤А╨╛╨╗╤П╨╝ support ╨╕ admin. ╨Я╨╡╤А╨╡╨▓╨╛╨┤╨╕╤В ╨╖╨░╤П╨▓╨║╤Г ╨▓ `processing` ╨╕
-        ╨▓╤Л╨╖╤Л╨▓╨░╨╡╤В ╨▓╨╛╨╖╨▓╤А╨░╤В ╨▓ ╤И╨╗╤О╨╖╨╡. ╨Я╨╛╨▓╤В╨╛╤А╨╜╤Л╨╣ ╨▓╤Л╨╖╨╛╨▓ ╨┤╨╗╤П ╨╖╨░╤П╨▓╨║╨╕ ╨▓ `processing`
-        ╨▓╨╛╨╖╨▓╤А╨░╤Й╨░╨╡╤В 200 ╨▒╨╡╨╖ ╨▓╤В╨╛╤А╨╛╨│╨╛ ╨▓╤Л╨╖╨╛╨▓╨░ ╤И╨╗╤О╨╖╨░.
+        Доступно ролям support и admin. Переводит заявку в `processing` и
+        вызывает возврат в шлюзе. Повторный вызов для заявки в `processing`
+        возвращает 200 без второго вызова шлюза.
       parameters:
         - $ref: '#/components/parameters/RefundId'
         - $ref: '#/components/parameters/IdempotencyKey'
@@ -835,13 +835,13 @@ paths:
               $ref: '#/components/schemas/RefundDecisionRequest'
       responses:
         '202':
-          description: ╨Т╨╛╨╖╨▓╤А╨░╤В ╨╖╨░╨┐╤Г╤Й╨╡╨╜, ╤Д╨╕╨╜╨░╨╗╤М╨╜╤Л╨╣ ╤Б╤В╨░╤В╤Г╤Б ╨┐╤А╨╕╨┤╤С╤В ╨┐╨╛ webhook
+          description: Возврат запущен, финальный статус придёт по webhook
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Refund'
         '200':
-          description: ╨Т╨╛╨╖╨▓╤А╨░╤В ╤Г╨╢╨╡ ╨╖╨░╨┐╤Г╤Й╨╡╨╜ ╤А╨░╨╜╨╡╨╡, ╨┐╨╛╨▓╤В╨╛╤А╨╜╤Л╨╣ ╨▓╤Л╨╖╨╛╨▓ ╤И╨╗╤О╨╖╨░ ╨╜╨╡ ╨▓╤Л╨┐╨╛╨╗╨╜╤П╨╡╤В╤Б╤П
+          description: Возврат уже запущен ранее, повторный вызов шлюза не выполняется
           content:
             application/json:
               schema:
@@ -853,7 +853,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: ╨Ч╨░╤П╨▓╨║╨░ ╤Г╨╢╨╡ ╨╛╤В╨║╨╗╨╛╨╜╨╡╨╜╨░ ╨╕╨╗╨╕ ╨╖╨░╨▓╨╡╤А╤И╨╡╨╜╨░
+          description: Заявка уже отклонена или завершена
           content:
             application/json:
               schema:
@@ -866,8 +866,8 @@ paths:
     post:
       tags: [Refunds]
       operationId: rejectRefund
-      summary: ╨Ю╤В╨║╨╗╨╛╨╜╨╕╤В╤М ╨▓╨╛╨╖╨▓╤А╨░╤В ╤Б ╨┐╤А╨╕╤З╨╕╨╜╨╛╨╣
-      description: ╨Ф╨╛╤Б╤В╤Г╨┐╨╜╨╛ ╤А╨╛╨╗╤П╨╝ support ╨╕ admin. ╨С╨╕╨╗╨╡╤В╤Л ╨╛╤Б╤В╨░╤О╤В╤Б╤П ╨┤╨╡╨╣╤Б╤В╨▓╨╕╤В╨╡╨╗╤М╨╜╤Л╨╝╨╕.
+      summary: Отклонить возврат с причиной
+      description: Доступно ролям support и admin. Билеты остаются действительными.
       parameters:
         - $ref: '#/components/parameters/RefundId'
       requestBody:
@@ -878,7 +878,7 @@ paths:
               $ref: '#/components/schemas/RefundRejectRequest'
       responses:
         '200':
-          description: ╨Ч╨░╤П╨▓╨║╨░ ╨╛╤В╨║╨╗╨╛╨╜╨╡╨╜╨░
+          description: Заявка отклонена
           content:
             application/json:
               schema:
@@ -890,7 +890,7 @@ paths:
         '404':
           $ref: '#/components/responses/NotFound'
         '409':
-          description: ╨Ч╨░╤П╨▓╨║╨░ ╤Г╨╢╨╡ ╨╛╨┤╨╛╨▒╤А╨╡╨╜╨░ ╨╕ ╨╜╨░╤Е╨╛╨┤╨╕╤В╤Б╤П ╨▓ ╨╛╨▒╤А╨░╨▒╨╛╤В╨║╨╡
+          description: Заявка уже одобрена и находится в обработке
           content:
             application/json:
               schema:
@@ -900,21 +900,21 @@ paths:
     post:
       tags: [Webhooks]
       operationId: receivePaymentWebhook
-      summary: ╨б╨╛╨▒╤Л╤В╨╕╨╡ ╨┐╨╗╨░╤В╤С╨╢╨╜╨╛╨│╨╛ ╤И╨╗╤О╨╖╨░
+      summary: Событие платёжного шлюза
       description: |
-        ╨Р╤Г╤В╨╡╨╜╤В╨╕╤Д╨╕╨║╨░╤Ж╨╕╤П тАФ HMAC-╨┐╨╛╨┤╨┐╨╕╤Б╤М ╨▓ ╨╖╨░╨│╨╛╨╗╨╛╨▓╨║╨╡ `X-Provider-Signature`
-        (`t=<unixtime>,v1=<hex>`) ╨┐╨╛ ╤Б╤В╤А╨╛╨║╨╡ `<t>.<╤Б╤Л╤А╨╛╨╡ ╤В╨╡╨╗╨╛>`.
+        Аутентификация — HMAC-подпись в заголовке `X-Provider-Signature`
+        (`t=<unixtime>,v1=<hex>`) по строке `<t>.<сырое тело>`.
 
-        ╨Я╨╛╤А╤П╨┤╨╛╨║ ╨╛╨▒╤А╨░╨▒╨╛╤В╨║╨╕: ╨┐╤А╨╛╨▓╨╡╤А╨╕╤В╤М ╨┐╨╛╨┤╨┐╨╕╤Б╤М, ╨╛╤В╨▓╨╡╤В╨╕╤В╤М 200 ╨╜╨╡ ╨┐╨╛╨╖╨╢╨╡ 2 ╤Б╨╡╨║╤Г╨╜╨┤,
-        ╨┤╨╡╨┤╤Г╨┐╨╗╨╕╤Ж╨╕╤А╨╛╨▓╨░╤В╤М ╨┐╨╛ `eventId`, ╤Б╨▓╨╡╤А╨╕╤В╤М ╤Б╤Г╨╝╨╝╤Г ╤Б ╨╖╨░╨║╨░╨╖╨╛╨╝, ╨┐╤А╨╕╨╝╨╡╨╜╨╕╤В╤М ╤Б╤В╨░╤В╤Г╤Б.
-        ╨б╨╛╨▒╤Л╤В╨╕╨╡ ╤Б ╨▒╨╛╨╗╨╡╨╡ ╤Б╤В╨░╤А╤Л╨╝ `occurredAt` ╨╜╨╡ ╨┐╨╡╤А╨╡╨╖╨░╨┐╨╕╤Б╤Л╨▓╨░╨╡╤В ╨░╨║╤В╤Г╨░╨╗╤М╨╜╤Л╨╣ ╤Б╤В╨░╤В╤Г╤Б.
-        ╨Э╨╡╨╕╨╖╨▓╨╡╤Б╤В╨╜╤Л╨╣ ╨┐╨╗╨░╤В╤С╨╢ ╨┐╨╛╨╝╨╡╤Й╨░╨╡╤В╤Б╤П ╨▓ ╨║╨░╤А╨░╨╜╤В╨╕╨╜ ╨╕ ╨┐╨╛╨╗╤Г╤З╨░╨╡╤В 202.
+        Порядок обработки: проверить подпись, ответить 200 не позже 2 секунд,
+        дедуплицировать по `eventId`, сверить сумму с заказом, применить статус.
+        Событие с более старым `occurredAt` не перезаписывает актуальный статус.
+        Неизвестный платёж помещается в карантин и получает 202.
       security: []
       parameters:
         - name: X-Provider-Signature
           in: header
           required: true
-          description: HMAC-SHA256 ╨┐╨╛╨┤╨┐╨╕╤Б╤М ╤В╨╡╨╗╨░ ╨╖╨░╨┐╤А╨╛╤Б╨░, ╨┤╨▓╨░ ╨░╨║╤В╨╕╨▓╨╜╤Л╤Е ╤Б╨╡╨║╤А╨╡╤В╨░ ╨┐╤А╨╕ ╤А╨╛╤В╨░╤Ж╨╕╨╕
+          description: HMAC-SHA256 подпись тела запроса, два активных секрета при ротации
           schema:
             type: string
           example: t=1763197272,v1=5f2c8a1d
@@ -952,7 +952,7 @@ paths:
                   occurredAt: '2026-11-13T12:10:00Z'
       responses:
         '200':
-          description: ╨б╨╛╨▒╤Л╤В╨╕╨╡ ╨┐╤А╨╕╨╜╤П╤В╨╛ ╨╕╨╗╨╕ ╨╛╤Б╨╛╨╖╨╜╨░╨╜╨╜╨╛ ╨┐╤А╨╛╨╕╨│╨╜╨╛╤А╨╕╤А╨╛╨▓╨░╨╜╨╛ ╨║╨░╨║ ╨┤╤Г╨▒╨╗╨╕╨║╨░╤В
+          description: Событие принято или осознанно проигнорировано как дубликат
           content:
             application/json:
               schema:
@@ -965,24 +965,24 @@ paths:
                   value:
                     status: duplicate
         '202':
-          description: ╨Э╨╡╨╕╨╖╨▓╨╡╤Б╤В╨╜╤Л╨╣ ╨┐╨╗╨░╤В╤С╨╢, ╤Б╨╛╨▒╤Л╤В╨╕╨╡ ╨┐╨╛╨╝╨╡╤Й╨╡╨╜╨╛ ╨▓ ╨║╨░╤А╨░╨╜╤В╨╕╨╜ ╨┤╨╗╤П ╤А╨░╨╖╨▒╨╛╤А╨░
+          description: Неизвестный платёж, событие помещено в карантин для разбора
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
-          description: ╨Э╨╡╨▓╨╡╤А╨╜╨░╤П ╨┐╨╛╨┤╨┐╨╕╤Б╤М; ╤В╨╡╨╗╨╛ ╨╜╨╡ ╤А╨░╨╖╨▒╨╕╤А╨░╨╡╤В╤Б╤П, ╨╕╨╜╤Ж╨╕╨┤╨╡╨╜╤В ╤А╨╡╨│╨╕╤Б╤В╤А╨╕╤А╤Г╨╡╤В╤Б╤П ╨▓ ╨╢╤Г╤А╨╜╨░╨╗╨╡ ╨Ш╨С
+          description: Неверная подпись; тело не разбирается, инцидент регистрируется в журнале ИБ
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Problem'
         '500':
-          description: ╨Т╤А╨╡╨╝╨╡╨╜╨╜╨░╤П ╨╛╤И╨╕╨▒╨║╨░, ╤И╨╗╤О╨╖ ╨┐╨╛╨▓╤В╨╛╤А╨╕╤В ╨┤╨╛╤Б╤В╨░╨▓╨║╤Г
+          description: Временная ошибка, шлюз повторит доставку
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Problem'
-      x-signature-algorithm: HMAC-SHA256 ╨┐╨╛ ╤Б╤В╤А╨╛╨║╨╡ <t>.<╤Б╤Л╤А╨╛╨╡ ╤В╨╡╨╗╨╛>, ╤Б╤А╨░╨▓╨╜╨╡╨╜╨╕╨╡ ╨╖╨░ ╨┐╨╛╤Б╤В╨╛╤П╨╜╨╜╨╛╨╡ ╨▓╤А╨╡╨╝╤П
+      x-signature-algorithm: HMAC-SHA256 по строке <t>.<сырое тело>, сравнение за постоянное время
       x-processing-deadline-ms: 2000
-      x-idempotency: eventId ╨╕ providerPaymentId, ╨╛╨║╨╜╨╛ 30 ╤Б╤Г╤В╨╛╨║
+      x-idempotency: eventId и providerPaymentId, окно 30 суток
 
 components:
 
@@ -991,19 +991,19 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: Access-╤В╨╛╨║╨╡╨╜ ╨┐╨╛╤Б╨╡╤В╨╕╤В╨╡╨╗╤П, ╤Б╨╛╤В╤А╤Г╨┤╨╜╨╕╨║╨░ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨╕ ╨╕╨╗╨╕ ╨░╨┤╨╝╨╕╨╜╨╕╤Б╤В╤А╨░╤В╨╛╤А╨░
+      description: Access-токен посетителя, сотрудника поддержки или администратора
     orderToken:
       type: apiKey
       in: header
       name: X-Order-Token
-      description: ╨в╨╛╨║╨╡╨╜ ╨│╨╛╤Б╤В╨╡╨▓╨╛╨│╨╛ ╨╖╨░╨║╨░╨╖╨░, ╨▓╤Л╨┤╨░╨╜╨╜╤Л╨╣ ╨▓ ╨╛╤В╨▓╨╡╤В╨╡ POST /orders
+      description: Токен гостевого заказа, выданный в ответе POST /orders
 
   parameters:
     OrderIdPath:
       name: orderId
       in: path
       required: true
-      description: ╨Т╨╜╤Г╤В╤А╨╡╨╜╨╜╨╕╨╣ ╨╕╨┤╨╡╨╜╤В╨╕╤Д╨╕╨║╨░╤В╨╛╤А ╨╖╨░╨║╨░╨╖╨░
+      description: Внутренний идентификатор заказа
       schema:
         type: integer
         format: int64
@@ -1029,8 +1029,8 @@ components:
       in: header
       required: true
       description: |
-        UUID v4. ╨Ъ╨╗╤О╤З ╨╢╨╕╨▓╤С╤В 24 ╤З╨░╤Б╨░: ╨┐╨╛╨▓╤В╨╛╤А ╤Б ╤В╨╡╨╝ ╨╢╨╡ ╨║╨╗╤О╤З╨╛╨╝ ╨╕ ╤В╨╡╨╗╨╛╨╝ ╨▓╨╛╨╖╨▓╤А╨░╤Й╨░╨╡╤В
-        ╤Б╨╛╤Е╤А╨░╨╜╤С╨╜╨╜╤Л╨╣ ╤А╨╡╨╖╤Г╨╗╤М╤В╨░╤В, ╤Б ╨┤╤А╤Г╨│╨╕╨╝ ╤В╨╡╨╗╨╛╨╝ тАФ 409 IDEMPOTENCY_KEY_REUSED.
+        UUID v4. Ключ живёт 24 часа: повтор с тем же ключом и телом возвращает
+        сохранённый результат, с другим телом — 409 IDEMPOTENCY_KEY_REUSED.
       schema:
         type: string
         format: uuid
@@ -1039,7 +1039,7 @@ components:
       name: limit
       in: query
       required: false
-      description: ╨а╨░╨╖╨╝╨╡╤А ╤Б╤В╤А╨░╨╜╨╕╤Ж╤Л, ╨┐╨╛ ╤Г╨╝╨╛╨╗╤З╨░╨╜╨╕╤О 20
+      description: Размер страницы, по умолчанию 20
       schema:
         type: integer
         minimum: 1
@@ -1049,36 +1049,36 @@ components:
       name: cursor
       in: query
       required: false
-      description: ╨Ъ╤Г╤А╤Б╨╛╤А ╤Б╨╗╨╡╨┤╤Г╤О╤Й╨╡╨╣ ╤Б╤В╤А╨░╨╜╨╕╤Ж╤Л ╨╕╨╖ ╨┐╤А╨╡╨┤╤Л╨┤╤Г╤Й╨╡╨│╨╛ ╨╛╤В╨▓╨╡╤В╨░
+      description: Курсор следующей страницы из предыдущего ответа
       schema:
         type: string
 
   headers:
     RetryAfter:
-      description: ╨з╨╡╤А╨╡╨╖ ╤Б╨║╨╛╨╗╤М╨║╨╛ ╤Б╨╡╨║╤Г╨╜╨┤ ╨┐╨╛╨▓╤В╨╛╤А╨╕╤В╤М ╨╖╨░╨┐╤А╨╛╤Б
+      description: Через сколько секунд повторить запрос
       schema:
         type: integer
         minimum: 1
       example: 30
     RateLimitLimit:
-      description: ╨Ы╨╕╨╝╨╕╤В ╨╖╨░╨┐╤А╨╛╤Б╨╛╨▓ ╨▓ ╨╛╨║╨╜╨╡
+      description: Лимит запросов в окне
       schema:
         type: integer
       example: 100
     RateLimitRemaining:
-      description: ╨Ю╤Б╤В╨░╤В╨╛╨║ ╨╖╨░╨┐╤А╨╛╤Б╨╛╨▓ ╨▓ ╨╛╨║╨╜╨╡
+      description: Остаток запросов в окне
       schema:
         type: integer
       example: 42
     RateLimitReset:
-      description: Unix-╨▓╤А╨╡╨╝╤П ╤Б╨▒╤А╨╛╤Б╨░ ╨╛╨║╨╜╨░
+      description: Unix-время сброса окна
       schema:
         type: integer
       example: 1763197800
 
   responses:
     BadRequest:
-      description: ╨Ю╤И╨╕╨▒╨║╨░ ╤Д╨╛╤А╨╝╨░╤В╨░ ╨╕╨╗╨╕ ╨▓╨░╨╗╨╕╨┤╨░╤Ж╨╕╨╕ ╨┐╨╛╨╗╨╡╨╣
+      description: Ошибка формата или валидации полей
       content:
         application/problem+json:
           schema:
@@ -1087,34 +1087,34 @@ components:
             validation:
               value:
                 type: https://api.zooticket.example/problems/validation
-                title: ╨Ю╤И╨╕╨▒╨║╨░ ╨▓╨░╨╗╨╕╨┤╨░╤Ж╨╕╨╕ ╨╖╨░╨┐╤А╨╛╤Б╨░
+                title: Ошибка валидации запроса
                 status: 400
                 code: VALIDATION_ERROR
-                detail: ╨Я╨╛╨╗╨╡ items[0].quantity ╨┤╨╛╨╗╨╢╨╜╨╛ ╨▒╤Л╤В╤М ╨▒╨╛╨╗╤М╤И╨╡ ╨╜╤Г╨╗╤П
+                detail: Поле items[0].quantity должно быть больше нуля
                 details:
                   errors:
                     - field: items[0].quantity
-                      message: ╨┤╨╛╨╗╨╢╨╜╨╛ ╨▒╤Л╤В╤М ╨╛╤В 1 ╨┤╨╛ 10
+                      message: должно быть от 1 до 10
     Unauthorized:
-      description: ╨Э╨╡╤В ╤В╨╛╨║╨╡╨╜╨░, ╤В╨╛╨║╨╡╨╜ ╨╕╤Б╤В╤С╨║ ╨╕╨╗╨╕ ╨╜╨╡ ╨┐╤А╨╕╨╜╨░╨┤╨╗╨╡╨╢╨╕╤В ╨┐╨╛╨╗╤М╨╖╨╛╨▓╨░╤В╨╡╨╗╤О
+      description: Нет токена, токен истёк или не принадлежит пользователю
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
     Forbidden:
-      description: ╨а╨╛╨╗╤М ╨╜╨╡ ╨┤╨░╤С╤В ╨┐╤А╨░╨▓ ╨╜╨░ ╨╛╨┐╨╡╤А╨░╤Ж╨╕╤О
+      description: Роль не даёт прав на операцию
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
     NotFound:
-      description: ╨а╨╡╤Б╤Г╤А╤Б ╨╜╨╡ ╨╜╨░╨╣╨┤╨╡╨╜ ╨╕╨╗╨╕ ╨╜╨╡ ╨┐╤А╨╕╨╜╨░╨┤╨╗╨╡╨╢╨╕╤В ╨┐╨╛╨╗╤М╨╖╨╛╨▓╨░╤В╨╡╨╗╤О
+      description: Ресурс не найден или не принадлежит пользователю
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
     UnprocessableEntity:
-      description: PAYMENT_DECLINED, PAYMENT_INSUFFICIENT_FUNDS, PAYMENT_3DS_FAILED, UNSUPPORTED_PAYMENT_METHOD ╨╕╨╗╨╕ UNSUPPORTED_CURRENCY
+      description: PAYMENT_DECLINED, PAYMENT_INSUFFICIENT_FUNDS, PAYMENT_3DS_FAILED, UNSUPPORTED_PAYMENT_METHOD или UNSUPPORTED_CURRENCY
       content:
         application/problem+json:
           schema:
@@ -1123,12 +1123,12 @@ components:
             declined:
               value:
                 type: https://api.zooticket.example/problems/payment-declined
-                title: ╨Я╨╗╨░╤В╤С╨╢ ╨╛╤В╨║╨╗╨╛╨╜╤С╨╜
+                title: Платёж отклонён
                 status: 422
                 code: PAYMENT_DECLINED
-                detail: ╨С╨░╨╜╨║ ╨╛╤В╨║╨╗╨╛╨╜╨╕╨╗ ╨╛╨┐╨╡╤А╨░╤Ж╨╕╤О, ╨┐╨╛╨┐╤А╨╛╨▒╤Г╨╣╤В╨╡ ╨┤╤А╤Г╨│╤Г╤О ╨║╨░╤А╤В╤Г
+                detail: Банк отклонил операцию, попробуйте другую карту
     RateLimited:
-      description: ╨Я╤А╨╡╨▓╤Л╤И╨╡╨╜ ╨╗╨╕╨╝╨╕╤В ╤З╨░╤Б╤В╨╛╤В╤Л ╨╖╨░╨┐╤А╨╛╤Б╨╛╨▓
+      description: Превышен лимит частоты запросов
       headers:
         Retry-After:
           $ref: '#/components/headers/RetryAfter'
@@ -1143,7 +1143,7 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
     ServiceUnavailable:
-      description: ╨и╨╗╤О╨╖ ╨╜╨╡╨┤╨╛╤Б╤В╤Г╨┐╨╡╨╜, ╨╛╨┐╨╡╤А╨░╤Ж╨╕╤П ╨╜╨╡ ╨▓╤Л╨┐╨╛╨╗╨╜╨╡╨╜╨░
+      description: Шлюз недоступен, операция не выполнена
       headers:
         Retry-After:
           $ref: '#/components/headers/RetryAfter'
@@ -1152,7 +1152,7 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
     InternalError:
-      description: ╨Т╨╜╤Г╤В╤А╨╡╨╜╨╜╤П╤П ╨╛╤И╨╕╨▒╨║╨░, ╨▓ ╤В╨╡╨╗╨╡ traceId ╨┤╨╗╤П ╨╛╨▒╤А╨░╤Й╨╡╨╜╨╕╤П ╨▓ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╤Г
+      description: Внутренняя ошибка, в теле traceId для обращения в поддержку
       content:
         application/problem+json:
           schema:
@@ -1162,7 +1162,7 @@ components:
 
     Money:
       type: object
-      description: ╨Ф╨╡╨╜╨╡╨╢╨╜╨░╤П ╤Б╤Г╨╝╨╝╨░; ╨▓╨░╨╗╤О╤В╨░ ╨╛╤В╨┤╨╡╨╗╤М╨╜╤Л╨╝ ╨┐╨╛╨╗╨╡╨╝, ╤З╨╕╤Б╨╗╨╛ ╤Б ╨┤╨▓╤Г╨╝╤П ╨╖╨╜╨░╨║╨░╨╝╨╕
+      description: Денежная сумма; валюта отдельным полем, число с двумя знаками
       required: [value, currency]
       additionalProperties: false
       properties:
@@ -1179,9 +1179,9 @@ components:
     OrderStatus:
       type: string
       description: |
-        pending тАФ ╨╢╨┤╤С╤В ╨╛╨┐╨╗╨░╤В╤Л, paid тАФ ╨╛╨┐╨╗╨░╤З╨╡╨╜, canceled тАФ ╨╛╤В╨╝╨╡╨╜╤С╨╜ ╨┐╨╛╤Б╨╡╤В╨╕╤В╨╡╨╗╨╡╨╝,
-        expired тАФ ╨╕╤Б╤В╤С╨║ ╤А╨╡╨╖╨╡╤А╨▓, refunded тАФ ╨▓╨╛╨╖╨▓╤А╨░╤Й╨╡╨╜╤Л ╨▓╤Б╨╡ ╨▒╨╕╨╗╨╡╤В╤Л,
-        partially_refunded тАФ ╨▓╨╛╨╖╨▓╤А╨░╤Й╨╡╨╜╨░ ╤З╨░╤Б╤В╤М ╨▒╨╕╨╗╨╡╤В╨╛╨▓
+        pending — ждёт оплаты, paid — оплачен, canceled — отменён посетителем,
+        expired — истёк резерв, refunded — возвращены все билеты,
+        partially_refunded — возвращена часть билетов
       enum: [pending, paid, canceled, expired, refunded, partially_refunded]
 
     OrderItemInput:
@@ -1192,7 +1192,7 @@ components:
         ticketTypeId:
           type: integer
           format: int64
-          description: ╨в╨╕╨┐ ╨▒╨╕╨╗╨╡╤В╨░ ╨╕╨╖ GET /ticket-types
+          description: Тип билета из GET /ticket-types
           example: 1
         quantity:
           type: integer
@@ -1212,7 +1212,7 @@ components:
         email:
           type: string
           format: email
-          description: ╨Я╨╛╨╗╤Г╤З╨░╤В╨╡╨╗╤М ╨▒╨╕╨╗╨╡╤В╨╛╨▓ ╨╕ ╤Д╨╕╤Б╨║╨░╨╗╤М╨╜╨╛╨│╨╛ ╤З╨╡╨║╨░
+          description: Получатель билетов и фискального чека
           example: visitor@example.com
         items:
           type: array
@@ -1250,7 +1250,7 @@ components:
           format: int64
         ticketTypeName:
           type: string
-          example: ╨Т╨╖╤А╨╛╤Б╨╗╤Л╨╣
+          example: Взрослый
         quantity:
           type: integer
           example: 2
@@ -1260,7 +1260,7 @@ components:
           $ref: '#/components/schemas/Money'
         ticketIds:
           type: array
-          description: ╨С╨╕╨╗╨╡╤В╤Л, ╨▓╤Л╨┐╤Г╤Й╨╡╨╜╨╜╤Л╨╡ ╨┐╨╛ ╨┐╨╛╨╖╨╕╤Ж╨╕╨╕ ╨┐╨╛╤Б╨╗╨╡ ╨╛╨┐╨╗╨░╤В╤Л
+          description: Билеты, выпущенные по позиции после оплаты
           items:
             type: integer
             format: int64
@@ -1275,7 +1275,7 @@ components:
           example: 88301
         publicId:
           type: string
-          description: ╨Я╤Г╨▒╨╗╨╕╤З╨╜╤Л╨╣ ╨╜╨╛╨╝╨╡╤А ╨╖╨░╨║╨░╨╖╨░ ╨┤╨╗╤П ╨┐╨╕╤Б╨╡╨╝ ╨╕ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨╕
+          description: Публичный номер заказа для писем и поддержки
           example: ZT-004512
         status:
           $ref: '#/components/schemas/OrderStatus'
@@ -1284,7 +1284,7 @@ components:
         reservationExpiresAt:
           type: string
           format: date-time
-          description: ╨Ъ╨╛╨╜╨╡╤Ж 15-╨╝╨╕╨╜╤Г╤В╨╜╨╛╨│╨╛ ╤А╨╡╨╖╨╡╤А╨▓╨░ ╤С╨╝╨║╨╛╤Б╤В╨╕
+          description: Конец 15-минутного резерва ёмкости
         createdAt:
           type: string
           format: date-time
@@ -1296,7 +1296,7 @@ components:
           type: string
           format: uri
           nullable: true
-          description: ╨б╤Б╤Л╨╗╨║╨░ ╨╜╨░ hosted-╤Б╤В╤А╨░╨╜╨╕╤Ж╤Г ╨╛╨┐╨╗╨░╤В╤Л; null ╨┤╨╗╤П ╨╛╨┐╨╗╨░╤З╨╡╨╜╨╜╤Л╤Е ╨╕ ╨╕╤Б╤В╤С╨║╤И╨╕╤Е ╨╖╨░╨║╨░╨╖╨╛╨▓
+          description: Ссылка на hosted-страницу оплаты; null для оплаченных и истёкших заказов
         slot:
           $ref: '#/components/schemas/SlotSummary'
         items:
@@ -1313,8 +1313,8 @@ components:
               type: string
               nullable: true
               description: |
-                ╨в╨╛╨║╨╡╨╜ ╨┤╨╛╤Б╤В╤Г╨┐╨░ ╨║ ╨│╨╛╤Б╤В╨╡╨▓╨╛╨╝╤Г ╨╖╨░╨║╨░╨╖╤Г; ╨┐╨╡╤А╨╡╨┤╨░╤С╤В╤Б╤П ╨▓ X-Order-Token.
-                null ╨┤╨╗╤П ╨░╨▓╤В╨╛╤А╨╕╨╖╨╛╨▓╨░╨╜╨╜╨╛╨│╨╛ ╨┐╨╛╤Б╨╡╤В╨╕╤В╨╡╨╗╤П.
+                Токен доступа к гостевому заказу; передаётся в X-Order-Token.
+                null для авторизованного посетителя.
               example: 9c1f0d3e-8f4a-4b3c-9d21-6f0a1b2c3d4e
 
     OrderList:
@@ -1328,28 +1328,28 @@ components:
         nextCursor:
           type: string
           nullable: true
-          description: null, ╨╡╤Б╨╗╨╕ ╤Б╤В╤А╨░╨╜╨╕╤Ж ╨▒╨╛╨╗╤М╤И╨╡ ╨╜╨╡╤В
+          description: null, если страниц больше нет
 
     PaymentStatus:
       type: string
       description: |
-        created тАФ ╨┐╨╗╨░╤В╤С╨╢ ╤Б╨╛╨╖╨┤╨░╨╜ ╨╕ ╨╢╨┤╤С╤В ╨╛╨┐╨╗╨░╤В╤Л, succeeded тАФ ╨╛╨┐╨╗╨░╤З╨╡╨╜,
-        failed тАФ ╨╛╤В╨║╨╗╨╛╨╜╤С╨╜, expired тАФ ╨╕╤Б╤В╤С╨║ ╨▓╨╝╨╡╤Б╤В╨╡ ╤Б ╤А╨╡╨╖╨╡╤А╨▓╨╛╨╝,
-        refunded тАФ ╨┤╨╡╨╜╤М╨│╨╕ ╨▓╨╛╨╖╨▓╤А╨░╤Й╨╡╨╜╤Л
+        created — платёж создан и ждёт оплаты, succeeded — оплачен,
+        failed — отклонён, expired — истёк вместе с резервом,
+        refunded — деньги возвращены
       enum: [created, succeeded, failed, expired, refunded]
 
     PaymentMethod:
       type: string
       enum: [card, apple_pay]
-      description: ╨б╨С╨Я ╨╖╨░╤А╨╡╨╖╨╡╤А╨▓╨╕╤А╨╛╨▓╨░╨╜ ╨▓ ╨╝╨╛╨┤╨╡╨╗╨╕ ╨┤╨░╨╜╨╜╤Л╤Е, ╨╜╨╛ ╨▓ ╤В╨╡╨║╤Г╤Й╨╡╨╝ ╨╛╨▒╤К╤С╨╝╨╡ ╨╜╨╡ ╨▓╨║╨╗╤О╤З╤С╨╜
+      description: СБП зарезервирован в модели данных, но в текущем объёме не включён
 
     Receipt:
       type: object
-      description: ╨д╨╕╤Б╨║╨░╨╗╤М╨╜╤Л╨╣ ╤З╨╡╨║, ╤Б╤Д╨╛╤А╨╝╨╕╤А╨╛╨▓╨░╨╜╨╜╤Л╨╣ ╤И╨╗╤О╨╖╨╛╨╝ ╨╕╨╗╨╕ ╨Ю╨д╨Ф
+      description: Фискальный чек, сформированный шлюзом или ОФД
       properties:
         fiscalId:
           type: string
-          description: ╨д╨╕╤Б╨║╨░╨╗╤М╨╜╤Л╨╣ ╨┐╤А╨╕╨╖╨╜╨░╨║ ╨┤╨╛╨║╤Г╨╝╨╡╨╜╤В╨░
+          description: Фискальный признак документа
           example: '9287441000123456'
         url:
           type: string
@@ -1362,7 +1362,7 @@ components:
 
     ReceiptInput:
       type: object
-      description: ╨Я╨╛╨╗╤Г╤З╨░╤В╨╡╨╗╤М ╤З╨╡╨║╨░; ╨┐╨╛ ╤Г╨╝╨╛╨╗╤З╨░╨╜╨╕╤О тАФ e-mail ╨╖╨░╨║╨░╨╖╨░
+      description: Получатель чека; по умолчанию — e-mail заказа
       additionalProperties: false
       properties:
         email:
@@ -1371,7 +1371,7 @@ components:
           example: visitor@example.com
         phone:
           type: string
-          description: ╨в╨╡╨╗╨╡╤Д╨╛╨╜ ╨┤╨╗╤П ╤З╨╡╨║╨╛╨▓ ╨┐╨╛ ╨б╨С╨Я ╨▓ ╨▒╤Г╨┤╤Г╤Й╨╡╨╝
+          description: Телефон для чеков по СБП в будущем
 
     CreatePaymentRequest:
       type: object
@@ -1387,7 +1387,7 @@ components:
         returnUrl:
           type: string
           format: uri
-          description: ╨Р╨▒╤Б╨╛╨╗╤О╤В╨╜╤Л╨╣ HTTPS-╨░╨┤╤А╨╡╤Б ╨▓╨╛╨╖╨▓╤А╨░╤В╨░ ╨╕╨╖ allowlist ╨┤╨╛╨╝╨╡╨╜╨░
+          description: Абсолютный HTTPS-адрес возврата из allowlist домена
           example: https://zooticket.example/checkout/return?order=ZT-004512
         locale:
           type: string
@@ -1406,7 +1406,7 @@ components:
           example: 51207
         providerPaymentId:
           type: string
-          description: ╨Ш╨┤╨╡╨╜╤В╨╕╤Д╨╕╨║╨░╤В╨╛╤А ╨┐╨╗╨░╤В╨╡╨╢╨░ ╨▓ ╤И╨╗╤О╨╖╨╡
+          description: Идентификатор платежа в шлюзе
           example: pay_9f21c
         orderId:
           type: integer
@@ -1427,22 +1427,22 @@ components:
           type: string
           format: uri
           nullable: true
-          description: ╨б╤Б╤Л╨╗╨║╨░ ╨╜╨░ hosted-╤Б╤В╤А╨░╨╜╨╕╤Ж╤Г ╤И╨╗╤О╨╖╨░; null ╨┤╨╗╤П ╨╖╨░╨▓╨╡╤А╤И╤С╨╜╨╜╤Л╤Е ╨┐╨╗╨░╤В╨╡╨╢╨╡╨╣
+          description: Ссылка на hosted-страницу шлюза; null для завершённых платежей
         failureCode:
           type: string
           nullable: true
-          description: ╨Ъ╨╛╨┤ ╨╛╤В╨║╨░╨╖╨░ ╤И╨╗╤О╨╖╨░ ╨┐╤А╨╕ status = failed
+          description: Код отказа шлюза при status = failed
           example: PAYMENT_DECLINED
         receipt:
           $ref: '#/components/schemas/Receipt'
         expiresAt:
           type: string
           format: date-time
-          description: ╨б╨╛╨▓╨┐╨░╨┤╨░╨╡╤В ╤Б ╨║╨╛╨╜╤Ж╨╛╨╝ ╤А╨╡╨╖╨╡╤А╨▓╨░ ╨╖╨░╨║╨░╨╖╨░
+          description: Совпадает с концом резерва заказа
         nextPollAfter:
           type: string
           format: date-time
-          description: ╨Ъ╨╛╨│╨┤╨░ ╨║╨╗╨╕╨╡╨╜╤В╤Г ╨╕╨╝╨╡╨╡╤В ╤Б╨╝╤Л╤Б╨╗ ╨┐╨╛╨▓╤В╨╛╤А╨╕╤В╤М GET ╤Б╤В╨░╤В╤Г╤Б╨░
+          description: Когда клиенту имеет смысл повторить GET статуса
         createdAt:
           type: string
           format: date-time
@@ -1471,28 +1471,28 @@ components:
         validationUrl:
           type: string
           format: uri
-          description: URL merchant validation ╨╕╨╖ Apple Pay JS
+          description: URL merchant validation из Apple Pay JS
           example: https://apple-pay-gateway.apple.com/paymentservices/startSession
 
     ApplePaySessionResponse:
       type: object
-      description: ╨Ю╤В╨▓╨╡╤В Apple Pay merchant session, ╨┐╨╡╤А╨╡╨┤╨░╤С╤В╤Б╤П ╨▓ ApplePaySession.completeMerchantValidation
+      description: Ответ Apple Pay merchant session, передаётся в ApplePaySession.completeMerchantValidation
       additionalProperties: true
 
     RefundReason:
       type: string
       description: |
-        visitor_request тАФ ╨╖╨░╤П╨▓╨║╨░ ╨┐╨╛╤Б╨╡╤В╨╕╤В╨╡╨╗╤П, slot_canceled тАФ ╨╛╤В╨╝╨╡╨╜╨░ ╤Б╨╗╨╛╤В╨░
-        ╨╖╨╛╨╛╨┐╨░╤А╨║╨╛╨╝, duplicate_payment тАФ ╨┤╨▓╨╛╨╣╨╜╨╛╨╡ ╤Б╨┐╨╕╤Б╨░╨╜╨╕╨╡,
-        payment_after_expiry тАФ ╨╛╨┐╨╗╨░╤В╨░ ╨┐╨╛╤Б╨╗╨╡ ╨╕╤Б╤В╨╡╤З╨╡╨╜╨╕╤П ╤А╨╡╨╖╨╡╤А╨▓╨░
+        visitor_request — заявка посетителя, slot_canceled — отмена слота
+        зоопарком, duplicate_payment — двойное списание,
+        payment_after_expiry — оплата после истечения резерва
       enum: [visitor_request, slot_canceled, duplicate_payment, payment_after_expiry]
 
     RefundStatus:
       type: string
       description: |
-        requested тАФ ╨╖╨░╤П╨▓╨║╨░ ╤Б╨╛╨╖╨┤╨░╨╜╨░, approved тАФ ╨╛╨┤╨╛╨▒╤А╨╡╨╜╨░, rejected тАФ ╨╛╤В╨║╨╗╨╛╨╜╨╡╨╜╨░,
-        processing тАФ ╨▓╨╛╨╖╨▓╤А╨░╤В ╨╛╤В╨┐╤А╨░╨▓╨╗╨╡╨╜ ╤И╨╗╤О╨╖╤Г, succeeded тАФ ╨┤╨╡╨╜╤М╨│╨╕ ╨▓╨╛╨╖╨▓╤А╨░╤Й╨╡╨╜╤Л,
-        failed тАФ ╤И╨╗╤О╨╖ ╨╜╨╡ ╤Б╨╝╨╛╨│ ╨▓╤Л╨┐╨╛╨╗╨╜╨╕╤В╤М ╨▓╨╛╨╖╨▓╤А╨░╤В
+        requested — заявка создана, approved — одобрена, rejected — отклонена,
+        processing — возврат отправлен шлюзу, succeeded — деньги возвращены,
+        failed — шлюз не смог выполнить возврат
       enum: [requested, approved, rejected, processing, succeeded, failed]
 
     CreateRefundRequest:
@@ -1517,11 +1517,11 @@ components:
         comment:
           type: string
           maxLength: 500
-          example: ╨Я╨╗╨░╨╜╤Л ╨╕╨╖╨╝╨╡╨╜╨╕╨╗╨╕╤Б╤М
+          example: Планы изменились
         smsCode:
           type: string
           pattern: '^[0-9]{6}$'
-          description: ╨Ъ╨╛╨┤ ╨┐╨╛╨┤╤В╨▓╨╡╤А╨╢╨┤╨╡╨╜╨╕╤П ╨┤╨╗╤П ╨│╨╛╤Б╤В╨╡╨▓╨╛╨│╨╛ ╨╖╨░╨║╨░╨╖╨░
+          description: Код подтверждения для гостевого заказа
 
     Refund:
       type: object
@@ -1554,7 +1554,7 @@ components:
           type: integer
           format: int64
           nullable: true
-          description: null ╨┤╨╗╤П ╨│╨╛╤Б╤В╨╡╨▓╨╛╨│╨╛ ╨╖╨░╨║╨░╨╖╨░
+          description: null для гостевого заказа
         requestedAt:
           type: string
           format: date-time
@@ -1565,7 +1565,7 @@ components:
         refundDeadline:
           type: string
           format: date-time
-          description: ╨У╤А╨░╨╜╨╕╤Ж╨░ ╨▓╨╛╨╖╨▓╤А╨░╤В╨░ тАФ 24 ╤З╨░╤Б╨░ ╨┤╨╛ ╨╜╨░╤З╨░╨╗╨░ ╤Б╨╗╨╛╤В╨░
+          description: Граница возврата — 24 часа до начала слота
         providerRefundId:
           type: string
           nullable: true
@@ -1593,7 +1593,7 @@ components:
         comment:
           type: string
           maxLength: 500
-          description: ╨Ъ╨╛╨╝╨╝╨╡╨╜╤В╨░╤А╨╕╨╣ ╨┤╨╗╤П ╨╕╤Б╤В╨╛╤А╨╕╨╕ ╨╖╨░╤П╨▓╨║╨╕
+          description: Комментарий для истории заявки
 
     RefundRejectRequest:
       type: object
@@ -1603,24 +1603,24 @@ components:
         reason:
           type: string
           maxLength: 500
-          description: ╨Я╤А╨╕╤З╨╕╨╜╨░ ╨╛╤В╨║╨╗╨╛╨╜╨╡╨╜╨╕╤П, ╨▓╨╕╨┤╨╜╨░ ╨┐╨╛╤Б╨╡╤В╨╕╤В╨╡╨╗╤О
+          description: Причина отклонения, видна посетителю
         comment:
           type: string
           maxLength: 500
-          description: ╨Т╨╜╤Г╤В╤А╨╡╨╜╨╜╨╕╨╣ ╨║╨╛╨╝╨╝╨╡╨╜╤В╨░╤А╨╕╨╣ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨╕
+          description: Внутренний комментарий поддержки
 
     ProviderEvent:
       type: object
       description: |
-        ╨б╨╛╨▒╤Л╤В╨╕╨╡ ╤И╨╗╤О╨╖╨░. ╨Ф╨╗╤П ╤Б╨╛╨▒╤Л╤В╨╕╨╣ refund.* ╨╛╨▒╤П╨╖╨░╤В╨╡╨╗╨╡╨╜ `refundId`;
-        ╨┤╨╗╤П payment.* тАФ `method`. ╨б╤Г╨╝╨╝╨░ ╨╕╨╖ ╤В╨╡╨╗╨░ ╨╜╨╡ ╤П╨▓╨╗╤П╨╡╤В╤Б╤П ╨┤╨╛╨▓╨╡╤А╨╡╨╜╨╜╨╛╨╣:
-        ZooTicket ╤Б╨▓╨╡╤А╤П╨╡╤В ╨╡╤С ╤Б ╨╖╨░╨║╨░╨╖╨╛╨╝.
+        Событие шлюза. Для событий refund.* обязателен `refundId`;
+        для payment.* — `method`. Сумма из тела не является доверенной:
+        ZooTicket сверяет её с заказом.
       required: [eventId, event, paymentId, orderId, amount, occurredAt]
       additionalProperties: false
       properties:
         eventId:
           type: string
-          description: ╨Ш╨┤╨╡╨╜╤В╨╕╤Д╨╕╨║╨░╤В╨╛╤А ╤Б╨╛╨▒╤Л╤В╨╕╤П ╨┤╨╗╤П ╨┤╨╡╨┤╤Г╨┐╨╗╨╕╨║╨░╤Ж╨╕╨╕
+          description: Идентификатор события для дедупликации
           example: evt_7731a0
         event:
           type: string
@@ -1632,15 +1632,15 @@ components:
             - refund.failed
         paymentId:
           type: string
-          description: providerPaymentId ╨┐╨╗╨░╤В╨╡╨╢╨░
+          description: providerPaymentId платежа
           example: pay_9f21c
         refundId:
           type: string
-          description: providerRefundId; ╨╛╨▒╤П╨╖╨░╤В╨╡╨╗╨╡╨╜ ╨┤╨╗╤П ╤Б╨╛╨▒╤Л╤В╨╕╨╣ ╨▓╨╛╨╖╨▓╤А╨░╤В╨░
+          description: providerRefundId; обязателен для событий возврата
           example: rf_44b1
         orderId:
           type: string
-          description: ╨Я╤Г╨▒╨╗╨╕╤З╨╜╤Л╨╣ ╨╜╨╛╨╝╨╡╤А ╨╖╨░╨║╨░╨╖╨░ ZT-NNNNNN
+          description: Публичный номер заказа ZT-NNNNNN
           example: ZT-004512
         amount:
           $ref: '#/components/schemas/Money'
@@ -1648,7 +1648,7 @@ components:
           $ref: '#/components/schemas/PaymentMethod'
         failureCode:
           type: string
-          description: ╨Я╤А╨╕╤З╨╕╨╜╨░ ╨╛╤В╨║╨░╨╖╨░ ╨┐╤А╨╕ payment.failed
+          description: Причина отказа при payment.failed
           example: PAYMENT_INSUFFICIENT_FUNDS
         occurredAt:
           type: string
@@ -1667,7 +1667,7 @@ components:
 
     Problem:
       type: object
-      description: Problem Details (RFC 9457) ╤Б ╨┤╨╛╨┐╨╛╨╗╨╜╨╕╤В╨╡╨╗╤М╨╜╤Л╨╝ ╨┐╨╛╨╗╨╡╨╝ code
+      description: Problem Details (RFC 9457) с дополнительным полем code
       required: [type, title, status]
       properties:
         type:
@@ -1676,25 +1676,25 @@ components:
           example: https://api.zooticket.example/problems/payment-declined
         title:
           type: string
-          example: ╨Я╨╗╨░╤В╤С╨╢ ╨╛╤В╨║╨╗╨╛╨╜╤С╨╜
+          example: Платёж отклонён
         status:
           type: integer
           example: 422
         detail:
           type: string
-          example: ╨С╨░╨╜╨║ ╨╛╤В╨║╨╗╨╛╨╜╨╕╨╗ ╨╛╨┐╨╡╤А╨░╤Ж╨╕╤О, ╨┐╨╛╨┐╤А╨╛╨▒╤Г╨╣╤В╨╡ ╨┤╤А╤Г╨│╤Г╤О ╨║╨░╤А╤В╤Г
+          example: Банк отклонил операцию, попробуйте другую карту
         instance:
           type: string
           format: uri
-          description: URI ╨╖╨░╨┐╤А╨╛╤Б╨░, ╨╜╨░ ╨║╨╛╤В╨╛╤А╨╛╨╝ ╨┐╤А╨╛╨╕╨╖╨╛╤И╨╗╨░ ╨╛╤И╨╕╨▒╨║╨░
+          description: URI запроса, на котором произошла ошибка
         code:
           type: string
-          description: ╨Ь╨░╤И╨╕╨╜╨╜╤Л╨╣ ╨║╨╛╨┤ ╨╛╤И╨╕╨▒╨║╨╕ ZooTicket
+          description: Машинный код ошибки ZooTicket
           example: PAYMENT_DECLINED
         traceId:
           type: string
-          description: ╨Ш╨┤╨╡╨╜╤В╨╕╤Д╨╕╨║╨░╤В╨╛╤А ╨╖╨░╨┐╤А╨╛╤Б╨░ ╨┤╨╗╤П ╨╗╨╛╨│╨╛╨▓ ╨╕ ╨┐╨╛╨┤╨┤╨╡╤А╨╢╨║╨╕
+          description: Идентификатор запроса для логов и поддержки
         details:
           type: object
           additionalProperties: true
-          description: ╨Ф╨╛╨┐╨╛╨╗╨╜╨╕╤В╨╡╨╗╤М╨╜╤Л╨╡ ╨┤╨░╨╜╨╜╤Л╨╡ ╨╛╤И╨╕╨▒╨║╨╕, ╨╜╨░╨┐╤А╨╕╨╝╨╡╤А remaining, reason, errors
+          description: Дополнительные данные ошибки, например remaining, reason, errors
