@@ -86,7 +86,7 @@
 
 - Основной артефакт — **PlantUML**, предпросмотр — **Mermaid** (GitHub рендерит его нативно). Оба блока лежат в одном файле.
 - Стиль: `skinparam backgroundColor #FFFFFF`, `shadowing false`, цвета обводки `#37474F` — как в существующих файлах.
-- Навыки с регламентами — в `.agents/skills/` (`uml-activity-diagram`, `uml-state-diagram`, `uml-sequence-diagram`, `figma-wireframe-prototype`). Если строишь UML — сначала загрузи соответствующий навык.
+- Навыки с регламентами — в `.agents/skills/` (каждый — `папка/SKILL.md`): `uml-activity-diagram`, `uml-state-diagram`, `uml-sequence-diagram`, `uml-deployment`, `uml-use-case`, `uml-mermaid`, `figma-wireframe-prototype`, `html-prototype`, `qa-deep-audit`, `release-check`, `req-reviewer`, `openapi-api`, `bpmn-process`, `data-model-er`, `test-case-authoring`, `use-case-authoring`. Если строишь UML или ведёшь артефакт — сначала загрузи соответствующий навык.
 - Проверка синтаксиса: MCP-сервер `mermaid` (`mcp__mermaid__*`), если подключён.
 - PlantUML — MCP-сервер `plantuml` (`mcp__plantuml__*`).
 

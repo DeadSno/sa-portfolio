@@ -2,8 +2,8 @@
 name: release-check
 description: Проверяет готовность портфолио к коммиту и push — чистоту git, целостность документации, отсутствие секретов, формат сообщения и синхронизацию Obsidian.
 license: MIT
-version: v1.0
-updated: 2026-11-11
+version: v1.1
+updated: 2026-12-17
 project: sa-portfolio
 ---
 
@@ -78,6 +78,21 @@ git diff --cached --name-only | Select-String -Pattern '\.credentials|data\.json
 - [ ] `.stignore` не исключает нужное;
 - [ ] Obsidian открывает vault без конфликтов (`*sync-conflict*` не появились).
 
+## Блок 7. Кодировки и парсинг
+
+Урок инцидента в `openapi.yaml`/`payments-api.md`: UTF-8, один раз прочитанный как CP866 и сохранённый снова, превращается в mojibake (`╨г╤З╨╡…` вместо «Учебный») и ломает и текст, и YAML.
+
+```powershell
+python scripts/check_docs.py
+```
+
+- [ ] все текстовые файлы декодируются строгим UTF-8 (без BOM, без replacement-символа U+FFFD);
+- [ ] нет mojibake-маркеров `╨`, `╤`, `тАФ` — след двойного перекодирования CP866/CP1251;
+- [ ] `openapi.yaml` парсится как YAML, `opencode.json` и `manifest.json` — как JSON;
+- [ ] `.bpmn` парсится как XML, `code.js` проходит `node --check` (если node доступен).
+
+Находка блока — P0: битая кодировка в API-документах блокирует push, чинится до коммита (см. скилл [openapi-api](../openapi-api/SKILL.md)).
+
 ## Приоритеты
 
 | Приоритет | Значит | Действие |
@@ -94,7 +109,7 @@ git diff --cached --name-only | Select-String -Pattern '\.credentials|data\.json
 
 ## Формат вывода
 
-Отчёт по шести блокам: пройден / не пройден, и если не пройден — список находок
+Отчёт по семи блокам: пройден / не пройден, и если не пройден — список находок
 в формате выше. В конце — вердикт: **готово к push** или **не готово**, с числом
 блокирующих находок.
 
