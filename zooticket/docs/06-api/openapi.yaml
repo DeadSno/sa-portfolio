@@ -106,6 +106,16 @@ info:
       code: REFUND_NOT_ALLOWED
       retry: false
       userBehaviour: Показать причину и срок возврата
+    - situation: Сумма платежа не совпала с суммой заказа
+      http: 422
+      code: PAYMENT_AMOUNT_MISMATCH
+      retry: false
+      userBehaviour: Обратиться в поддержку
+    - situation: Платёж уже подтверждён с тем же paymentId
+      http: 409
+      code: PAYMENT_DUPLICATE
+      retry: false
+      userBehaviour: Повтор игнорируется
     - situation: Шлюз отклонил платёж
       http: 422
       code: PAYMENT_DECLINED
