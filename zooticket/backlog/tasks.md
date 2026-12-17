@@ -32,7 +32,7 @@
 | T-11 | Описать UC-OP-01 «Покупка билета» с альтернативами | аналитика | Must | Готово | [UC-OP-01](../docs/02-use-cases/UC-OP-01-purchase-ticket.md) |
 | T-12 | Описать UC-ADM-01 «Аналитика продаж» | аналитика | Should | Готово | [UC-ADM-01](../docs/02-use-cases/UC-ADM-01-view-sales-analytics.md) |
 | T-13 | Смоделировать процессы P-01…P-04 в BPMN | аналитика | Should | Готово | [bpmn/README.md](../docs/03-processes/bpmn/README.md) |
-| T-14 | Описать процесс возврата билета как отдельный UC | аналитика | Should | Открыто | — |
+| T-14 | Описать процесс возврата билета как отдельный UC | аналитика | Should | Готово | [UC-RET-01 — Возврат билета](../docs/02-use-cases/UC-RET-01-return-ticket.md) |
 
 ## 3. Данные и API
 
@@ -65,7 +65,7 @@
 | T-25 | Построить UML-диаграммы: классы, состояния, активность | моделирование | Should | Готово | [diagrams/](../diagrams/README.md) |
 | T-26 | Собрать кликабельный прототип (Figma + HTML) | прототип | Should | Готово | [prototype/README.md](../prototype/README.md) |
 | T-27 | Написать тест-кейсы для UC-OP-01 | тестирование | Must | Готово | [test-cases](../docs/07-methodology/test-cases-uc-op-01-purchase-ticket.md) |
-| T-28 | Написать тест-кейсы для UC-ADM-01 | тестирование | Should | Открыто | — |
+| T-28 | Написать тест-кейсы для UC-ADM-01 | тестирование | Should | Готово | [test-cases-uc-adm-01-view-sales-analytics.md](../docs/07-methodology/test-cases-uc-adm-01-view-sales-analytics.md) |
 | T-29 | Согласовать KPI и способ измерения | аналитика | Should | Готово | [kpi.md](../docs/08-kpi/kpi.md) |
 | T-30 | Провести ревью требований со стейкхолдерами | процесс | Must | Открыто | — |
 
