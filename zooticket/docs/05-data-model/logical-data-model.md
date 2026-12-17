@@ -4,8 +4,8 @@
 |------|----------|
 | Статус | draft |
 | Автор | Перешивалов Владислав |
-| Версия | 0.1 |
-| Дата | 2026-11-01 |
+| Версия | 0.2 |
+| Дата | 2026-12-17 |
 | Нотация | ER (сущность — связь), логический уровень |
 | Связанные требования | FR-01…FR-08, NFR-03, NFR-05 |
 
@@ -121,6 +121,10 @@ erDiagram
         text reason
         text status
         bigint requested_by FK
+        timestamptz requested_at
+        timestamptz decided_at
+        text provider_refund_id UK
+        text comment
     }
     NOTIFICATIONS {
         bigint id PK
@@ -191,7 +195,7 @@ erDiagram
 | `public_id` | text | да | Отображаемый номер вида `ZT-004512`, уникален |
 | `visitor_id` | bigint | нет | FK → `users`; null для гостевой покупки |
 | `email` | text | да | Куда отправить билет |
-| `status` | text | да | `pending`, `paid`, `canceled`, `refunded`, `expired` |
+| `status` | text | да | `pending`, `paid`, `partially_refunded`, `canceled`, `refunded`, `expired` |
 | `total_amount` | numeric(12,2) | да | Сумма заказа |
 | `currency` | char(3) | да | По умолчанию `RUB` |
 | `reservation_expires_at` | timestamptz | нет | Конец временного резерва |
@@ -233,9 +237,31 @@ erDiagram
 | `provider` | text | да | Идентификатор шлюза |
 | `provider_payment_id` | text | да | Идентификатор в шлюзе, уникален |
 | `amount`, `currency` | numeric(12,2), char(3) | да | Сумма и валюта |
-| `method` | text | да | `card`, `apple_pay`, `sbp` |
+| `method` | text | да | `card`, `apple_pay`; `sbp` зарезервирован, в API не включён |
 | `status` | text | да | `created`, `succeeded`, `failed`, `refunded`, `expired` |
 | `idempotency_key` | text | да | Уникальный ключ повторяемости |
+
+### 3.6. `refunds`
+
+| Атрибут | Тип | Обязателен | Описание |
+|---------|-----|------------|----------|
+| `id` | bigint | да | PK |
+| `payment_id` | bigint | да | FK → `payments` |
+| `ticket_id` | bigint | да | FK → `tickets` |
+| `amount` | numeric(12,2) | да | Сумма возврата, больше нуля и не больше суммы платежа (раздел 5) |
+| `reason` | text | да | `visitor_request`, `slot_canceled`, `duplicate_payment`, `payment_after_expiry` |
+| `status` | text | да | `requested`, `approved`, `rejected`, `processing`, `succeeded`, `failed` (расшифровка — раздел 4) |
+| `requested_by` | bigint | нет | FK → `users`; null для гостя |
+| `requested_at` | timestamptz | да | Время создания заявки |
+| `decided_at` | timestamptz | нет | Время решения поддержки |
+| `provider_refund_id` | text | нет | Идентификатор возврата в шлюзе, уникален |
+| `comment` | text | нет | Комментарий поддержки, в том числе причина отклонения |
+
+Перечень значений `refunds.status` зафиксирован здесь и синхронизирован
+с [payments-api](../06-api/payments-api.md) (§3.2) и [ERD](erd.md) (§3.9).
+В API заявка может охватывать несколько билетов (`ticketIds`), в модели
+каждая запись относится к одному билету; нужна ли ассоциативная сущность
+`refund_items` — открытый вопрос ERD.
 
 ## 4. Статусные модели
 
@@ -256,6 +282,24 @@ stateDiagram-v2
 (при возврате). Переход «назад» запрещён: из `used` в `issued` билет не
 возвращается, при необходимости выпускается новый.
 
+Статус возврата (`refunds.status`, §3.6):
+
+```mermaid
+stateDiagram-v2
+    [*] --> requested: POST /refunds
+    requested --> approved: approve
+    requested --> rejected: reject с комментарием
+    approved --> processing: запрос в шлюз
+    processing --> succeeded: webhook refund.completed
+    processing --> failed: webhook refund.failed
+    failed --> processing: повтор по решению поддержки
+    rejected --> [*]
+    succeeded --> [*]
+```
+
+`succeeded` и `rejected` — терминальные; из `failed` возврат возможен
+только повторным решением поддержки.
+
 ## 5. Целостность и ограничения
 
 | Ограничение | Тип | Назначение |
@@ -269,6 +313,7 @@ stateDiagram-v2
 | `total_amount >= 0` | CHECK | Нет отрицательных заказов |
 | FK `order_id` → `orders` | ON DELETE RESTRICT | Оплаченный заказ нельзя удалить |
 | `refunds.amount <= payments.amount` | CHECK | Нельзя вернуть больше, чем заплатили |
+| `refunds.status` | CHECK | Только значения §3.6: requested, approved, rejected, processing, succeeded, failed |
 
 ## 6. Индексы
 
@@ -307,8 +352,16 @@ stateDiagram-v2
 ## Связанные документы
 
 - [Логическая ERD-модель](erd.md)
+- [Физическая модель (DDL)](physical-model.md)
 - [Каталог сущностей](entities/README.md)
 - [Спецификация API](../06-api/api-specification.md)
 - [Интеграция: платёжный шлюз](../04-integrations/payment-gateway.md)
 - [Интеграция: турникеты](../04-integrations/turnstiles.md)
 - [Архитектурный стиль](../09-architecture/architecture-style.md)
+
+## История изменений
+
+| Версия | Дата | Автор | Что изменено |
+|--------|------|-------|--------------|
+| 0.1 | 2026-11-01 | Перешивалов Владислав | Первоначальная версия документа |
+| 0.2 | 2026-12-17 | Перешивалов Владислав | Добавлен раздел истории изменений (T-32) |
