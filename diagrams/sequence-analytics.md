@@ -114,3 +114,9 @@ sequenceDiagram
 - [UC-ADM-01 — Просмотр аналитики продаж](../zooticket/docs/02-use-cases/UC-ADM-01-view-sales-analytics.md)
 - [Архитектурный стиль](../zooticket/docs/09-architecture/architecture-style.md)
 - [Индекс диаграмм](../zooticket/diagrams/README.md)
+
+## История изменений
+
+| Версия | Дата | Автор | Что изменено |
+|--------|------|-------|--------------|
+| 0.1 | 2026-12-17 | Перешивалов Владислав | Добавлен раздел истории изменений (T-32) |

@@ -61,3 +61,9 @@ flowchart LR
 - [UC-OP-01 — Покупка билета онлайн](../zooticket/docs/02-use-cases/UC-OP-01-purchase-ticket.md)
 - [UC-ADM-01 — Просмотр аналитики продаж](../zooticket/docs/02-use-cases/UC-ADM-01-view-sales-analytics.md)
 - [Индекс диаграмм](../zooticket/diagrams/README.md)
+
+## История изменений
+
+| Версия | Дата | Автор | Что изменено |
+|--------|------|-------|--------------|
+| 0.1 | 2026-12-17 | Перешивалов Владислав | Добавлен раздел истории изменений (T-32) |

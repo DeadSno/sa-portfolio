@@ -106,3 +106,9 @@ flowchart TD
 - [Архитектурный стиль](../zooticket/docs/09-architecture/architecture-style.md)
 - [Функциональные требования](../zooticket/docs/01-requirements/functional-requirements.md)
 - [Индекс диаграмм](../zooticket/diagrams/README.md)
+
+## История изменений
+
+| Версия | Дата | Автор | Что изменено |
+|--------|------|-------|--------------|
+| 0.1 | 2026-12-17 | Перешивалов Владислав | Добавлен раздел истории изменений (T-32) |
