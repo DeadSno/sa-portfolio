@@ -20,8 +20,8 @@ use case'ов, модели данных, API-спецификации, архи
 
 Честно скажу: ZooTicket сейчас временно на паузе — пока нет времени. Основной мой проект —
 [agent-steward](https://github.com/DeadSno/agent-steward): локальный фреймворк оркестрации
-агентов для OpenCode (расписание задач, DAG-процессы, проверки качества; MCP-сервер, CLI
-и дашборд). Именно на нём я сейчас сосредоточен, а ZooTicket ждёт своего часа.
+агентов (MCP-сервер, CLI, расписание задач, DAG-процессы, проверки качества и дашборд).
+Именно на нём я сейчас сосредоточен, а ZooTicket ждёт своего часа.
 
 Работаю много. Учусь, изучаю, собираю — и так по кругу.
 ## Быстрый старт
@@ -42,7 +42,7 @@ use case'ов, модели данных, API-спецификации, архи
 
 | Репозиторий | Что внутри |
 |---|---|
-| [agent-steward](https://github.com/DeadSno/agent-steward) | Основной проект: local-first оркестрация агентов для OpenCode — расписание, DAG-процессы, quality gates; MCP-сервер и CLI |
+| [agent-steward](https://github.com/DeadSno/agent-steward) | Основной проект: local-first оркестрация агентов — MCP-сервер и CLI: расписание задач, DAG-процессы, quality gates |
 | [system-analysis-theory](https://github.com/DeadSno/system-analysis-theory) | 15 конспектов, карта обучения, план подготовки, справочник SA, вопросы к интервью |
 | [interwiew-copilot](https://github.com/DeadSno/interwiew-copilot) | инструмент подсказок по звуку созвона и локальный поиск по конспектам |
 
